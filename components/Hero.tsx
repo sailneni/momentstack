@@ -1,0 +1,104 @@
+import Link from "next/link";
+
+function PolaroidCollage() {
+  return (
+    <div className="relative h-96 w-full select-none" aria-hidden="true">
+      {/* Back-left card */}
+      <div className="absolute left-4 top-6 -rotate-12 w-40 bg-white p-2.5 pb-9 shadow-xl ring-1 ring-stone-100">
+        <div className="aspect-square bg-gradient-to-br from-rose-200 to-pink-100" />
+        <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
+          Best friends
+        </p>
+      </div>
+
+      {/* Back-right card */}
+      <div className="absolute right-10 top-10 rotate-8 w-36 bg-white p-2 pb-8 shadow-lg ring-1 ring-stone-100">
+        <div className="aspect-square bg-gradient-to-br from-sky-100 to-blue-200" />
+        <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
+          Summer trip
+        </p>
+      </div>
+
+      {/* Middle card */}
+      <div className="absolute left-24 top-20 -rotate-3 w-44 bg-white p-3 pb-10 shadow-2xl ring-1 ring-stone-100">
+        <div className="aspect-square bg-gradient-to-br from-amber-100 to-rose-100" />
+        <p className="mt-2 text-center font-serif text-[10px] italic text-stone-500">
+          Golden hour
+        </p>
+      </div>
+
+      {/* Front-right card */}
+      <div className="absolute bottom-6 right-4 rotate-6 w-36 bg-white p-2 pb-8 shadow-xl ring-1 ring-stone-100">
+        <div className="aspect-square bg-gradient-to-br from-emerald-100 to-teal-200" />
+        <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
+          Green vibes
+        </p>
+      </div>
+
+      {/* Front-left card */}
+      <div className="absolute bottom-10 left-8 rotate-3 w-32 bg-white p-2 pb-8 shadow-lg ring-1 ring-stone-100">
+        <div className="aspect-square bg-gradient-to-br from-violet-100 to-purple-100" />
+        <p className="mt-1.5 text-center font-serif text-[9px] italic text-stone-400">
+          Purple haze
+        </p>
+      </div>
+
+      {/* Floating badge */}
+      <div className="absolute right-0 top-0 rounded-full bg-rose-400 px-3 py-1 text-[10px] font-medium text-white shadow-sm">
+        300 DPI
+      </div>
+    </div>
+  );
+}
+
+export default function Hero() {
+  return (
+    <section className="bg-[#faf7f2]">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
+        {/* Text */}
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
+            Made with love · Canada
+          </span>
+
+          <h1 className="mt-4 font-serif text-5xl leading-[1.1] text-stone-800 md:text-6xl">
+            Your favourite moments,{" "}
+            <em className="not-italic text-rose-400">beautifully</em> printed.
+          </h1>
+
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-stone-600">
+            Turn your photos into Polaroid-style prints and personalized mini
+            calendars — with a Canva-style editor, real 300&thinsp;DPI quality
+            and delivery across Canada.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link
+              href="/shop/polaroid-cuts"
+              className="rounded-full bg-stone-800 px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500"
+            >
+              Shop Polaroid Prints
+            </Link>
+            <Link
+              href="/shop/mini-calendar"
+              className="rounded-full border border-stone-300 bg-white px-7 py-3 text-sm font-medium text-stone-700 transition-colors hover:border-rose-400 hover:text-rose-500"
+            >
+              Make a Calendar
+            </Link>
+          </div>
+
+          <div className="mt-10 flex items-center gap-6 text-xs text-stone-500">
+            <span>✓ Shipped across Canada</span>
+            <span>✓ 300 DPI quality prints</span>
+            <span>✓ Easy online editor</span>
+          </div>
+        </div>
+
+        {/* Visual */}
+        <div className="flex justify-center">
+          <PolaroidCollage />
+        </div>
+      </div>
+    </section>
+  );
+}

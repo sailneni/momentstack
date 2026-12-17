@@ -1,0 +1,54 @@
+[
+  {
+    "id": "LK-20261215-5133",
+    "createdAt": "2026-12-15T22:30:11.692Z",
+    "status": "pending_payment",
+    "customer": {
+      "name": "Sai Ailneni",
+      "email": "sailneni44@gmail.com",
+      "phone": "226-706-3908"
+    },
+    "shipping": {
+      "address": {
+        "line1": "1e3",
+        "line2": "33",
+        "city": "Toronto",
+        "province": "NU",
+        "postalCode": "M1M 2L6",
+        "country": "CA"
+      },
+      "method": "Canada Post Regular Parcel",
+      "cost": 7.99
+    },
+    "items": [
+      {
+        "productSlug": "polaroid-cuts",
+        "productName": "Polaroid Photo Cuts",
+        "formatId": "individual",
+        "formatLabel": "Individual prints",
+        "sizeId": "mini",
+        "sizeLabel": "Mini (54×86 mm)",
+        "templateId": "classic-polaroid",
+        "templateName": "Classic Polaroid",
+        "quantity": 1,
+        "pricePerUnit": 0.75,
+        "subtotal": 0.75,
+        "surcharge": 0,
+        "total": 0.75,
+        "currency": "CAD",
+        "photosCount": 1,
+        "id": "caa7b493-b68c-4d4a-8dec-779cd8c6ba56",
+        "addedAt": "2026-12-15T22:19:02.692Z"
+      }
+    ],
+    "subtotal": 0.75,
+    "shippingCost": 7.99,
+    "tax": 0.43700000000000006,
+    "total": 9.177,
+    "currency": "CAD",
+    "payment": {
+      "provider": "pending",
+      "status": "pending"
+    }
+  }
+]

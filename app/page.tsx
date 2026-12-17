@@ -1,0 +1,227 @@
+import Link from "next/link";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import ProductCard from "@/components/ProductCard";
+import { products } from "@/data/products";
+import { templates, type Template } from "@/data/templates";
+
+function HowItWorksStep({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <li className="flex flex-col rounded-2xl bg-[#faf7f2] p-7">
+      <span className="font-serif text-4xl text-rose-300">{number}</span>
+      <h3 className="mt-3 font-serif text-lg text-stone-800">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-stone-600">{description}</p>
+    </li>
+  );
+}
+
+function FeaturePill({ icon, label }: { icon: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm text-stone-700">
+      <span>{icon}</span>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/* Slight tilts give polaroid cards a natural, hand-placed feel */
+const POLAROID_TILTS = [-1.8, 0.7, -0.5, 1.5, -1.2, 0.9];
+
+function PolaroidShowcaseCard({ t, index }: { t: Template; index: number }) {
+  const tilt = POLAROID_TILTS[index] ?? 0;
+  return (
+    <Link href="/shop/polaroid-cuts" className="group block">
+      <figure
+        className="overflow-hidden rounded-sm bg-white shadow-md ring-1 ring-stone-100/80 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl"
+        style={{ transform: `rotate(${tilt}deg)` }}
+      >
+        {/* Photo area — square, inset like a real polaroid */}
+        <div
+          className={`mx-[9%] mt-[9%] ${t.previewAccent}`}
+          style={{ aspectRatio: "1 / 1" }}
+        />
+        {/* White bottom strip with name */}
+        <figcaption className="px-3 pb-3.5 pt-2.5 text-center">
+          <span className="block text-[11px] font-medium tracking-wide text-stone-500 transition-colors group-hover:text-rose-400">
+            {t.name}
+          </span>
+        </figcaption>
+      </figure>
+    </Link>
+  );
+}
+
+
+function TemplateStrip() {
+  const polaroids = templates.filter((t) => t.productSlug === "polaroid-cuts");
+
+  return (
+    <section className="overflow-hidden bg-white py-20">
+      <div className="mx-auto max-w-5xl px-6">
+
+        {/* ── Section header ─────────────────────────────────── */}
+        <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-rose-400 mb-3">
+              Our designs
+            </p>
+            <h2 className="font-serif text-4xl leading-snug text-stone-800">
+              Six styles, one perfect print.
+            </h2>
+            <p className="mt-3 max-w-sm text-stone-500 text-sm leading-relaxed">
+              Each Polaroid design is crafted to look beautiful at 300 DPI.
+              We also offer 12 photo calendar designs —{" "}
+              <Link href="/shop/mini-calendar" className="text-rose-400 hover:underline">
+                browse calendars →
+              </Link>
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-stone-200 px-5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:border-rose-300 hover:text-rose-500"
+          >
+            Browse all 18 designs
+            <span className="text-stone-300">→</span>
+          </Link>
+        </div>
+
+        {/* ── Polaroid prints ─────────────────────────────────── */}
+        <div className="grid grid-cols-3 gap-5 sm:grid-cols-6">
+          {polaroids.map((t, i) => (
+            <PolaroidShowcaseCard key={t.id} t={t} index={i} />
+          ))}
+        </div>
+
+        {/* Footer nudge */}
+        <div className="mt-10 flex items-center justify-center gap-6 text-xs text-stone-400">
+          <span>✦ 300 DPI quality</span>
+          <span className="h-3 w-px bg-stone-200" />
+          <span>✦ Ships across Canada</span>
+          <span className="h-3 w-px bg-stone-200" />
+          <span>✦ 12 calendar designs too</span>
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  return (
+    <div className="min-h-screen text-stone-800">
+      <Header />
+      <main>
+        <Hero />
+
+        {/* Products */}
+        <section id="products" className="bg-white py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="font-serif text-4xl text-stone-800">
+                  Our keepsakes
+                </h2>
+                <p className="mt-2 text-stone-500">
+                  Two products, endless combinations.
+                </p>
+              </div>
+              <Link
+                href="/shop"
+                className="text-sm font-medium text-stone-600 hover:text-rose-500"
+              >
+                View all →
+              </Link>
+            </div>
+
+            <div className="grid gap-8 md:grid-cols-2">
+              {products.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Features bar */}
+        <section className="border-y border-stone-100 bg-white py-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-6">
+            <FeaturePill icon="🖨️" label="300 DPI professional quality" />
+            <FeaturePill icon="✏️" label="Canva-style editor" />
+            <FeaturePill icon="🇨🇦" label="Shipped across Canada" />
+            <FeaturePill icon="🎁" label="Perfect for gifting" />
+            <FeaturePill icon="📐" label="4 × 6 inch & mini sizes" />
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section id="how-it-works" className="bg-white py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 className="font-serif text-4xl text-stone-800">How it works</h2>
+            <p className="mt-2 text-stone-500">
+              From your phone to your hands in just a few steps.
+            </p>
+            <ol className="mt-10 grid gap-5 md:grid-cols-4">
+              <HowItWorksStep
+                number="01"
+                title="Choose a product"
+                description="Pick Polaroid photo cuts or a mini photo calendar. Then choose individual or ring-bound."
+              />
+              <HowItWorksStep
+                number="02"
+                title="Pick a design"
+                description="Browse our template gallery — filtered by your product, format and size — and pick your favourite."
+              />
+              <HowItWorksStep
+                number="03"
+                title="Add your photos"
+                description="Upload your best shots. Drag, zoom and position each one exactly how you want it."
+              />
+              <HowItWorksStep
+                number="04"
+                title="We print and ship"
+                description="Download a print-ready PDF or place your order and we'll print and ship it straight to you."
+              />
+            </ol>
+          </div>
+        </section>
+
+        {/* Template strip */}
+        <TemplateStrip />
+
+        {/* CTA banner */}
+        <section className="bg-stone-800 py-20 text-center text-white">
+          <div className="mx-auto max-w-xl px-6">
+            <h2 className="font-serif text-4xl leading-tight">
+              Ready to create something beautiful?
+            </h2>
+            <p className="mt-4 text-stone-400">
+              Personalized Polaroid prints and photo calendars, designed by you,
+              printed by us.
+            </p>
+            <Link
+              href="/shop"
+              className="mt-8 inline-block rounded-full bg-white px-8 py-3 text-sm font-medium text-stone-800 transition-colors hover:bg-rose-400 hover:text-white"
+            >
+              Start creating
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-stone-200 bg-[#faf7f2] px-6 py-10 text-center text-sm text-stone-500">
+        <p className="font-serif text-lg text-stone-700">Little Keepsakes</p>
+        <p className="mt-2">
+          Personalized photo prints, made with love in Canada.
+        </p>
+        <p className="mt-4">© 2026 Little Keepsakes. All rights reserved.</p>
+      </footer>
+    </div>
+  );
+}

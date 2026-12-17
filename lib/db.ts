@@ -1,0 +1,130 @@
+import { neon } from "@neondatabase/serverless";
+
+const sql = neon(process.env.DATABASE_URL!);
+
+export { sql };
+
+let schemaReady = false;
+
+export async function initSchema() {
+  if (schemaReady) return;
+  await sql`
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      status TEXT NOT NULL DEFAULT 'pending_payment',
+      customer JSONB NOT NULL,
+      shipping JSONB NOT NULL,
+      items JSONB NOT NULL,
+      pricing JSONB NOT NULL,
+      shipping_method TEXT,
+      tracking_number TEXT,
+      notes TEXT,
+      payment_intent_id TEXT,
+      currency TEXT NOT NULL DEFAULT 'CAD'
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      password_salt TEXT NOT NULL,
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      last_login TIMESTAMPTZ
+    )
+  `;
+  schemaReady = true;
+}
+
+export type DbOrder = {
+  id: string;
+  created_at: string;
+  status: string;
+  customer: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone?: string;
+  };
+  shipping: {
+    address: string;
+    city: string;
+    province: string;
+    postalCode: string;
+  };
+  items: Array<{
+    productSlug: string;
+    productName: string;
+    templateName?: string;
+    quantity: number;
+    pricePerUnit: number;
+    total: number;
+  }>;
+  pricing: {
+    subtotal: number;
+    tax: number;
+    taxRate: number;
+    shipping: number;
+    total: number;
+  };
+  shipping_method?: string;
+  tracking_number?: string;
+  notes?: string;
+  payment_intent_id?: string;
+  currency: string;
+};
+
+export async function insertOrder(order: DbOrder) {
+  await initSchema();
+  // Pass JSON columns as stringified text; Neon HTTP driver accepts strings for JSONB
+  const customerJson = JSON.stringify(order.customer);
+  const shippingJson = JSON.stringify(order.shipping);
+  const itemsJson = JSON.stringify(order.items);
+  const pricingJson = JSON.stringify(order.pricing);
+  await sql`
+    INSERT INTO orders (id, created_at, status, customer, shipping, items, pricing, shipping_method, currency)
+    VALUES (
+      ${order.id},
+      ${order.created_at},
+      ${order.status},
+      ${customerJson}::jsonb,
+      ${shippingJson}::jsonb,
+      ${itemsJson}::jsonb,
+      ${pricingJson}::jsonb,
+      ${order.shipping_method ?? null},
+      ${order.currency}
+    )
+    ON CONFLICT (id) DO NOTHING
+  `;
+}
+
+export async function getAllOrders(): Promise<DbOrder[]> {
+  await initSchema();
+  const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC`;
+  return rows as unknown as DbOrder[];
+}
+
+export async function getOrderById(id: string): Promise<DbOrder | null> {
+  await initSchema();
+  const rows = await sql`SELECT * FROM orders WHERE id = ${id}`;
+  return (rows[0] as unknown as DbOrder) ?? null;
+}
+
+export async function updateOrder(
+  id: string,
+  patch: { status?: string; tracking_number?: string; notes?: string }
+) {
+  await initSchema();
+  if (patch.status !== undefined) {
+    await sql`UPDATE orders SET status = ${patch.status} WHERE id = ${id}`;
+  }
+  if (patch.tracking_number !== undefined) {
+    await sql`UPDATE orders SET tracking_number = ${patch.tracking_number} WHERE id = ${id}`;
+  }
+  if (patch.notes !== undefined) {
+    await sql`UPDATE orders SET notes = ${patch.notes} WHERE id = ${id}`;
+  }
+}
