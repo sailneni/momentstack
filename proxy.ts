@@ -8,7 +8,7 @@ async function sha256hex(message: string): Promise<string> {
     .join("");
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Protect all /admin routes except the login page itself
