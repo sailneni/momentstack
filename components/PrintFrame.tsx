@@ -1,4 +1,4 @@
-import { useId } from "react";
+import React, { useId } from "react";
 import type { ReactNode } from "react";
 import type { Design } from "@/components/DesignControls";
 import type { Size } from "@/data/sizes";
@@ -15,6 +15,7 @@ const paddings: Record<string, string> = {
   "bow-heart":    "6cqw 6cqw 3cqw",
   "heart-simple": "6cqw 6cqw 3cqw",
   "color-frame":  "8cqw 8cqw 4cqw",
+  "pink-gingham": "8cqw 8cqw 5cqw",
 };
 
 function captionClass(style: string): string {
@@ -149,6 +150,86 @@ function BowDecoration() {
   );
 }
 
+function PinkBow() {
+  return (
+    <svg
+      viewBox="0 0 80 60"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{
+        position: "absolute",
+        top: "-3cqw",
+        right: "10cqw",
+        width: "34cqw",
+        height: "26cqw",
+        zIndex: 10,
+        overflow: "visible",
+      }}
+      aria-hidden="true"
+    >
+      {/* Left loop */}
+      <path d="M40 32 C28 16, 4 4, 4 20 C4 34, 28 42, 40 32 Z" fill="#f9a8d4" stroke="#ec4899" strokeWidth="1.2" />
+      <path d="M40 32 C28 26, 12 20, 8 22" stroke="rgba(0,0,0,0.1)" strokeWidth="1" fill="none" strokeLinecap="round" />
+      {/* Right loop */}
+      <path d="M40 32 C52 16, 76 4, 76 20 C76 34, 52 42, 40 32 Z" fill="#f9a8d4" stroke="#ec4899" strokeWidth="1.2" />
+      <path d="M40 32 C52 26, 68 20, 72 22" stroke="rgba(0,0,0,0.1)" strokeWidth="1" fill="none" strokeLinecap="round" />
+      {/* Left tail */}
+      <path d="M37 36 Q22 52 14 62" stroke="#f9a8d4" strokeWidth="9" strokeLinecap="round" fill="none" />
+      {/* Right tail */}
+      <path d="M43 36 Q58 52 66 62" stroke="#f9a8d4" strokeWidth="9" strokeLinecap="round" fill="none" />
+      {/* Center knot */}
+      <ellipse cx="40" cy="32" rx="8" ry="9" fill="#ec4899" />
+      <ellipse cx="38" cy="29" rx="2.5" ry="3" fill="rgba(255,255,255,0.28)" />
+    </svg>
+  );
+}
+
+function GinghamButterfly({ style }: { style: React.CSSProperties }) {
+  return (
+    <svg
+      viewBox="0 0 44 32"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ position: "absolute", width: "13cqw", height: "10cqw", pointerEvents: "none", zIndex: 8, ...style }}
+      aria-hidden="true"
+    >
+      <ellipse cx="12" cy="10" rx="11" ry="7" fill="#fbcfe8" stroke="#f9a8d4" strokeWidth="0.8" transform="rotate(-25 12 10)" />
+      <ellipse cx="10" cy="22" rx="8" ry="5" fill="#fce7f3" stroke="#f9a8d4" strokeWidth="0.8" transform="rotate(10 10 22)" />
+      <ellipse cx="32" cy="10" rx="11" ry="7" fill="#fbcfe8" stroke="#f9a8d4" strokeWidth="0.8" transform="rotate(25 32 10)" />
+      <ellipse cx="34" cy="22" rx="8" ry="5" fill="#fce7f3" stroke="#f9a8d4" strokeWidth="0.8" transform="rotate(-10 34 22)" />
+      <line x1="22" y1="4" x2="22" y2="28" stroke="#be185d" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="22" y1="4" x2="17" y2="0" stroke="#be185d" strokeWidth="0.9" fill="none" />
+      <line x1="22" y1="4" x2="27" y2="0" stroke="#be185d" strokeWidth="0.9" fill="none" />
+    </svg>
+  );
+}
+
+function WaxSeal() {
+  return (
+    <svg
+      viewBox="0 0 44 44"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{
+        position: "absolute",
+        bottom: "0.5cqw",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "16cqw",
+        height: "16cqw",
+        zIndex: 10,
+        pointerEvents: "none",
+      }}
+      aria-hidden="true"
+    >
+      <circle cx="22" cy="22" r="20" fill="#c084fc" />
+      <circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+      {/* Heart in seal */}
+      <path
+        d="M22 31 C22 31 11 23 11 16 C11 11 14.5 8.5 17.8 8.5 C19.5 8.5 21 9.5 22 11 C23 9.5 24.5 8.5 26.2 8.5 C29.5 8.5 33 11 33 16 C33 23 22 31 22 31 Z"
+        fill="rgba(255,255,255,0.7)"
+      />
+    </svg>
+  );
+}
+
 export default function PrintFrame({
   templateId,
   size,
@@ -169,6 +250,7 @@ export default function PrintFrame({
   const isCute = templateId === "cute";
   const isBowHeart = templateId === "bow-heart";
   const isHeartSimple = templateId === "heart-simple";
+  const isGingham = templateId === "pink-gingham";
   const isRingBound = formatId === "ring-bound";
 
   // Templates with fixed aesthetics keep their own photo class;
@@ -191,7 +273,11 @@ export default function PrintFrame({
       className="relative w-full overflow-hidden border border-stone-200"
       style={{
         aspectRatio: `${size.widthMm} / ${size.heightMm}`,
-        backgroundColor: bgColor,
+        backgroundColor: isGingham ? "#f9a8d4" : bgColor,
+        backgroundImage: isGingham
+          ? "repeating-conic-gradient(#f9a8d4 0% 25%, #fce7f3 0% 50%)"
+          : undefined,
+        backgroundSize: isGingham ? "14px 14px" : undefined,
         containerType: "inline-size",
       }}
     >
@@ -275,6 +361,14 @@ export default function PrintFrame({
         <span className="absolute" style={{ bottom: "3cqw", right: "4cqw" }}>
           <HeartIcon size="8cqw" color="#7a1515" />
         </span>
+      )}
+      {isGingham && (
+        <>
+          <PinkBow />
+          <GinghamButterfly style={{ top: "22cqw", left: "-3cqw", transform: "rotate(-20deg)" }} />
+          <GinghamButterfly style={{ bottom: "28cqw", right: "-2cqw", transform: "rotate(15deg) scaleX(-1)" }} />
+          <WaxSeal />
+        </>
       )}
     </div>
   );

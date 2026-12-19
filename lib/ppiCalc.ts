@@ -47,6 +47,22 @@ const calPhotoAreas: Record<string, CalArea> = {
   "std-cover":   { wf: 1.00, hf: 1.00 }, // landscape, full-bleed photo
   "std-stack":   { wf: 0.86, hf: 0.57 }, // portrait, photo 86% wide, ~57% tall
   "std-type":    { wf: 1.00, hf: 0.43 }, // portrait, full-width photo top 43%
+  // ── A4 annual templates (210 × 297 mm portrait)
+  // Photos are thumbnails relative to the full page; fractions reflect the actual
+  // photo area in mm divided by the A4 page dimensions.
+  "a4-minimalist":      { wf: 1.00, hf: 0.27 }, // full-width banner, h=38cqw≈80mm
+  "a4-minimalist-dark": { wf: 1.00, hf: 0.27 },
+  "a4-modern":          { wf: 1.00, hf: 0.28 }, // full-width banner, h=40cqw≈84mm
+  "a4-collage":         { wf: 0.45, hf: 0.34 }, // large hero photo ~95×101mm
+  "a4-polaroid-grid":   { wf: 0.23, hf: 0.11 }, // per-slot polaroid ~48×34mm
+  "a4-floral":          { wf: 0.40, hf: 0.28 }, // round photo, 40cqw≈84mm diameter
+  "a4-floral-rose":     { wf: 0.40, hf: 0.28 },
+  "a4-elegant":         { wf: 0.84, hf: 0.25 }, // framed photo ~176×74mm
+  "a4-elegant-silver":  { wf: 0.84, hf: 0.25 },
+  "a4-family":          { wf: 0.88, hf: 0.23 }, // wide photo ~185×67mm
+  "a4-family-dark":     { wf: 0.88, hf: 0.23 },
+  "a4-creative":        { wf: 1.00, hf: 0.25 }, // full-width strip, h=36cqw≈76mm
+  "a4-creative-light":  { wf: 1.00, hf: 0.25 },
 };
 
 /** Physical photo-area dimensions in inches, excluding template borders. */

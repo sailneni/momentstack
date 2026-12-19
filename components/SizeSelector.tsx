@@ -10,6 +10,7 @@ import CalendarEditor from "@/components/CalendarEditor";
 import OrderSummary from "@/components/OrderSummary";
 import PrintFrame from "@/components/PrintFrame";
 import CalendarPage from "@/components/CalendarPage";
+import CalendarA4Page from "@/components/CalendarA4Page";
 import { defaultDesign } from "@/components/DesignControls";
 
 /* ── wizard step card ────────────────────────────────────────────── */
@@ -324,7 +325,6 @@ function TemplateContent({
 }) {
   const preview = usePreview();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-
   useEffect(() => {
     const file = preview?.photos[0]?.file;
     if (!file) { setPhotoUrl(null); return; }
@@ -333,112 +333,172 @@ function TemplateContent({
     return () => URL.revokeObjectURL(url);
   }, [preview?.photos[0]?.file]);
 
+  const isA4Size = size.id === "a4";
+  const effectiveFormatId = isA4Size ? "a4" : formatId;
   const options = templates.filter(
     (t) =>
       t.productSlug === slug &&
-      t.formatIds.includes(formatId) &&
+      t.formatIds.includes(effectiveFormatId) &&
       t.sizeIds.includes(size.id)
   );
 
   if (options.length === 0) {
     return (
-      <p className="text-sm text-stone-400">
-        No designs for this combination. Try a different format or size.
-      </p>
+      <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50 px-5 py-8 text-center">
+        <p className="text-sm font-medium text-stone-500">Designs coming soon</p>
+        <p className="mt-1 text-xs text-stone-400">
+          We&apos;re adding templates for this size. Check back soon or try a different size.
+        </p>
+      </div>
+    );
+  }
+
+  const isCalendar = slug === "mini-calendar";
+
+  function renderTemplateCard(t: (typeof options)[number]) {
+    const sel = t.id === selected;
+    return (
+      <button
+        key={t.id}
+        type="button"
+        aria-pressed={sel}
+        onClick={() => onSelect(t.id, t.frameStyle)}
+        className={`flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-xl border text-left text-sm transition-all sm:w-auto ${
+          sel
+            ? "border-rose-400 shadow-md ring-1 ring-rose-200"
+            : "border-stone-200 bg-white hover:border-stone-300 hover:shadow-sm"
+        }`}
+      >
+        {/* Real template preview */}
+        <div className="relative w-full">
+          {isCalendar && isA4Size ? (
+            <CalendarA4Page
+              templateId={t.frameStyle}
+              year={new Date().getFullYear() + 1}
+              startMonth={0}
+              weekStart={0}
+            >
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt=""
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                  draggable={false}
+                />
+              ) : (
+                <div
+                  style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#e8d5be 0%,#d4b896 50%,#b89060 100%)" }}
+                />
+              )}
+            </CalendarA4Page>
+          ) : isCalendar ? (
+            <CalendarPage
+              templateId={t.id}
+              size={size}
+              month={new Date().getMonth()}
+              year={new Date().getFullYear() + 1}
+              formatId={formatId}
+            >
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  draggable={false}
+                />
+              ) : (
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(135deg,#e8d5be 0%,#d4b896 50%,#b89060 100%)",
+                  }}
+                />
+              )}
+            </CalendarPage>
+          ) : (
+            <PrintFrame
+              templateId={t.frameStyle}
+              size={size}
+              design={{ ...defaultDesign, caption: t.name }}
+              formatId={formatId}
+            >
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  draggable={false}
+                />
+              ) : (
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(135deg,#e8d5be 0%,#d4b896 50%,#b89060 100%)",
+                  }}
+                />
+              )}
+            </PrintFrame>
+          )}
+          {sel && (
+            <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow">
+              ✓
+            </div>
+          )}
+          {!photoUrl && (
+            <div className="absolute inset-0 flex items-end justify-center pb-[18%]">
+              <span className="rounded-full bg-black/30 px-2 py-0.5 text-[9px] text-white backdrop-blur-sm">
+                Add photos to preview
+              </span>
+            </div>
+          )}
+        </div>
+        {/* Label */}
+        <div className="p-2.5">
+          <span className="block font-medium text-stone-800">{t.name}</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-stone-500 line-clamp-2">
+            {t.description}
+          </span>
+        </div>
+      </button>
+    );
+  }
+
+  if (isCalendar) {
+    const portrait = options.filter((t) => t.orientation !== "landscape");
+    const landscape = options.filter((t) => t.orientation === "landscape");
+    return (
+      <div className="space-y-5">
+        {portrait.length > 0 && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-widest text-stone-400">Portrait</span>
+              <div className="h-px flex-1 bg-stone-100" />
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+              {portrait.map(renderTemplateCard)}
+            </div>
+          </div>
+        )}
+        {landscape.length > 0 && (
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-widest text-stone-400">Landscape</span>
+              <div className="h-px flex-1 bg-stone-100" />
+            </div>
+            <div className="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+              {landscape.map(renderTemplateCard)}
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 
   return (
     <div className="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
-      {options.map((t) => {
-        const sel = t.id === selected;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            aria-pressed={sel}
-            onClick={() => onSelect(t.id, t.frameStyle)}
-            className={`flex w-40 flex-shrink-0 flex-col overflow-hidden rounded-xl border text-left text-sm transition-all sm:w-auto ${
-              sel
-                ? "border-rose-400 shadow-md ring-1 ring-rose-200"
-                : "border-stone-200 bg-white hover:border-stone-300 hover:shadow-sm"
-            }`}
-          >
-            {/* Real template preview */}
-            <div className="relative w-full">
-              {slug === "mini-calendar" ? (
-                <CalendarPage
-                  templateId={t.id}
-                  size={size}
-                  month={new Date().getMonth()}
-                  year={new Date().getFullYear() + 1}
-                  formatId={formatId}
-                >
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(135deg,#e8d5be 0%,#d4b896 50%,#b89060 100%)",
-                      }}
-                    />
-                  )}
-                </CalendarPage>
-              ) : (
-                <PrintFrame
-                  templateId={t.frameStyle}
-                  size={size}
-                  design={{ ...defaultDesign, caption: t.name }}
-                  formatId={formatId}
-                >
-                  {photoUrl ? (
-                    <img
-                      src={photoUrl}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(135deg,#e8d5be 0%,#d4b896 50%,#b89060 100%)",
-                      }}
-                    />
-                  )}
-                </PrintFrame>
-              )}
-              {sel && (
-                <div className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow">
-                  ✓
-                </div>
-              )}
-              {!photoUrl && (
-                <div className="absolute inset-0 flex items-end justify-center pb-[18%]">
-                  <span className="rounded-full bg-black/30 px-2 py-0.5 text-[9px] text-white backdrop-blur-sm">
-                    Add photos to preview
-                  </span>
-                </div>
-              )}
-            </div>
-            {/* Label */}
-            <div className="p-2.5">
-              <span className="block font-medium text-stone-800">{t.name}</span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-stone-500 line-clamp-2">
-                {t.description}
-              </span>
-            </div>
-          </button>
-        );
-      })}
+      {options.map(renderTemplateCard)}
     </div>
   );
 }
@@ -506,7 +566,11 @@ export default function SizeSelector({ slug }: { slug: string }) {
   const [pdfCreating, setPdfCreating] = useState(false);
   const [pdfError, setPdfError] = useState("");
   const preview = usePreview();
-  const photosReady = preview?.photos.length ?? 0;
+  const isPolaroid = slug === "polaroid-cuts";
+
+  const photosReady = isPolaroid
+    ? (preview?.photos.length ?? 0)
+    : (preview?.calPreview?.photos.filter(Boolean).length ?? 0);
 
   const formatOptions = formats[slug] ?? [];
   const sizeOptions = sizes[slug] ?? [];
@@ -515,15 +579,29 @@ export default function SizeSelector({ slug }: { slug: string }) {
   const autoSize = sizeOptions.length === 1 ? sizeOptions[0] : null;
   const effectiveSizeId = sizeId || (autoSize?.id ?? "");
   const effectiveSize = sizeOptions.find((s) => s.id === effectiveSizeId) ?? null;
+  const isA4 = effectiveSizeId === "a4";
 
-  // Steps: polaroid skips the size step (auto-selected); calendar includes it
-  const isPolaroid = slug === "polaroid-cuts";
-  const stepKeys = isPolaroid
+  // ── Step definitions ───────────────────────────────────────────────────────
+  // Polaroid:          format → quantity → template → photos
+  // Calendar non-A4:  size → format → template → calendar
+  // Calendar A4:       size → template → calendar  (format skipped)
+  const stepKeys: string[] = isPolaroid
     ? ["format", "quantity", "template", "photos"]
-    : ["format", "size", "template", "calendar"];
-  const stepTitles = isPolaroid
+    : isA4
+    ? ["size", "template", "calendar"]
+    : ["size", "format", "template", "calendar"];
+
+  const stepTitles: string[] = isPolaroid
     ? ["Format", "How many?", "Design", "Photos"]
-    : ["Format", "Size", "Design", "Calendar"];
+    : isA4
+    ? ["Size", "Design", "Calendar"]
+    : ["Size", "Format", "Design", "Calendar"];
+
+  const breadcrumbLabels: string[] = isPolaroid
+    ? ["Format", "Quantity", "Design", "Photos"]
+    : isA4
+    ? ["Size", "Design", "Calendar"]
+    : ["Size", "Format", "Design", "Calendar"];
 
   function summaryFor(key: string): string {
     if (key === "format")
@@ -540,56 +618,85 @@ export default function SizeSelector({ slug }: { slug: string }) {
   // Go back to a previous step, clearing state downstream
   function goTo(idx: number) {
     setStep(idx);
-    if (idx <= 0) {
-      setFormatId("");
-      setSizeId("");
-      setTemplateId("");
-      setFrameStyle("");
-      preview?.update({ photos: [], size: null, step: idx });
-    } else if (idx <= 1) {
-      if (!autoSize) setSizeId("");
-      setTemplateId("");
-      setFrameStyle("");
-      preview?.update({ photos: [], step: idx });
-    } else if (idx <= 2) {
-      setTemplateId("");
-      setFrameStyle("");
-      preview?.update({ photos: [], frameStyle: "", step: idx });
+    if (isPolaroid) {
+      if (idx <= 0) {
+        setFormatId(""); setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], size: null, step: idx });
+      } else if (idx <= 1) {
+        setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], step: idx });
+      } else if (idx <= 2) {
+        setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], frameStyle: "", step: idx });
+      } else {
+        preview?.update({ step: idx });
+      }
     } else {
-      preview?.update({ step: idx });
+      // Calendar
+      if (idx <= 0) {
+        // Back to Size
+        setSizeId(""); setFormatId(""); setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], size: null, step: idx });
+      } else if (!isA4 && idx <= 1) {
+        // Back to Format (non-A4 only)
+        setFormatId(""); setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], step: idx });
+      } else if (idx <= (isA4 ? 1 : 2)) {
+        // Back to Template
+        setTemplateId(""); setFrameStyle("");
+        preview?.update({ photos: [], frameStyle: "", step: idx });
+      } else {
+        preview?.update({ step: idx });
+      }
     }
   }
 
+  // ── Step transition functions ───────────────────────────────────────────────
+
   function selectFormat(id: string) {
     setFormatId(id);
-    if (autoSize) {
-      setSizeId(autoSize.id);
-      preview?.update({ formatId: id, size: autoSize, photos: [], step: 1 });
+    setTemplateId(""); setFrameStyle("");
+    if (isPolaroid) {
+      // Polaroid: format → quantity (step 1)
+      if (autoSize) {
+        setSizeId(autoSize.id);
+        preview?.update({ formatId: id, size: autoSize, frameStyle: "", photos: [], step: 1 });
+      } else {
+        preview?.update({ formatId: id, frameStyle: "", photos: [], step: 1 });
+      }
+      setStep(1);
     } else {
-      preview?.update({ formatId: id, photos: [], size: null, step: 1 });
+      // Calendar non-A4: format → template (step 2)
+      preview?.update({ formatId: id, frameStyle: "", photos: [], step: 2 });
+      setStep(2);
     }
-    setStep(1);
   }
 
   function selectSize(id: string) {
     setSizeId(id);
+    setTemplateId(""); setFrameStyle("");
     const sz = sizeOptions.find((s) => s.id === id)!;
-    preview?.update({ size: sz, photos: [], step: 2 });
-    setStep(2);
+    if (id === "a4") {
+      // A4: skip format, go straight to template (step 1 in A4's 3-step flow)
+      setFormatId("a4");
+      preview?.update({ formatId: "a4", size: sz, frameStyle: "", photos: [], step: 1 });
+    } else {
+      // Non-A4: go to format step (step 1)
+      setFormatId("");
+      preview?.update({ formatId: "", size: sz, frameStyle: "", photos: [], step: 1 });
+    }
+    setStep(1);
   }
 
   function selectTemplate(tid: string, fs: string) {
     setTemplateId(tid);
     setFrameStyle(fs);
-    preview?.update({ frameStyle: fs, photos: [], step: 3 });
-    setStep(3);
+    const nextStep = stepKeys.length - 1; // last step (photos/calendar)
+    preview?.update({ frameStyle: fs, photos: [], step: nextStep });
+    setStep(nextStep);
   }
 
   const maxPhotos = isPolaroid ? pack : 12;
-
-  const breadcrumbLabels = isPolaroid
-    ? ["Format", "Quantity", "Design", "Photos"]
-    : ["Format", "Size", "Design", "Calendar"];
 
   return (
     <div className="mt-6">
@@ -638,14 +745,18 @@ export default function SizeSelector({ slug }: { slug: string }) {
               <QuantityContent
                 pack={pack}
                 onChange={setPack}
-                onContinue={() => { setStep(2); preview?.update({ step: 2 }); }}
+                onContinue={() => {
+                  const nextIdx = stepKeys.indexOf("template");
+                  setStep(nextIdx);
+                  preview?.update({ step: nextIdx });
+                }}
               />
             )}
 
             {key === "template" && effectiveSize && (
               <TemplateContent
                 slug={slug}
-                formatId={formatId}
+                formatId={isA4 ? "a4" : formatId}
                 size={effectiveSize}
                 selected={templateId}
                 onSelect={selectTemplate}
@@ -658,6 +769,12 @@ export default function SizeSelector({ slug }: { slug: string }) {
                 size={effectiveSize}
                 templateId={frameStyle}
                 formatId={formatId}
+                frameVariants={templates.find((t) => t.id === templateId)?.subStyles}
+                activeFrameVariant={frameStyle}
+                onFrameVariantChange={(fs) => {
+                  setFrameStyle(fs);
+                  preview?.update({ frameStyle: fs });
+                }}
               />
             )}
 
@@ -666,6 +783,12 @@ export default function SizeSelector({ slug }: { slug: string }) {
                 size={effectiveSize}
                 templateId={frameStyle}
                 formatId={formatId}
+                subStyles={templates.find((t) => t.id === templateId)?.subStyles}
+                accentColors={templates.find((t) => t.id === templateId)?.accentColors}
+                onSubStyleChange={(fs) => {
+                  setFrameStyle(fs);
+                  preview?.update({ frameStyle: fs });
+                }}
               />
             )}
           </WizardStep>
@@ -673,8 +796,8 @@ export default function SizeSelector({ slug }: { slug: string }) {
       })}
       </div>
 
-      {/* Order summary — visible once design is chosen */}
-      {step >= 3 && effectiveSize && frameStyle && (
+      {/* Order summary — visible once design is chosen (last step) */}
+      {step >= stepKeys.length - 1 && effectiveSize && frameStyle && (
         <OrderSummary
           productSlug={slug}
           formatId={formatId}
@@ -689,12 +812,38 @@ export default function SizeSelector({ slug }: { slug: string }) {
           weekStart={preview?.calPreview?.weekStart}
           hasCoverPhoto={preview?.calPreview?.hasCoverPhoto}
           onDownload={async () => {
-            if (!effectiveSize || !preview?.photos.length) return;
+            if (!effectiveSize) return;
             setPdfCreating(true);
             setPdfError("");
             try {
-              const { exportRetroPdf } = await import("@/lib/printPdf");
-              await exportRetroPdf(preview.photos, frameStyle, effectiveSize);
+              if (isPolaroid) {
+                if (!preview?.photos.length) return;
+                const { exportRetroPdf } = await import("@/lib/printPdf");
+                await exportRetroPdf(preview.photos, frameStyle, effectiveSize);
+              } else {
+                const cal = preview?.calPreview;
+                const hasPhotos = cal?.photos.some(Boolean) || !!cal?.coverPhotoData;
+                if (!cal || !hasPhotos) return;
+                const { exportCalendarPdf } = await import("@/lib/calendarPdf");
+                const monthsMap = Array.from({ length: 12 }, (_, i) => {
+                  const totalMonth = cal.startMonth + i;
+                  return { month: totalMonth % 12, year: cal.startYear + Math.floor(totalMonth / 12) };
+                });
+                await exportCalendarPdf({
+                  photos:        cal.photos,
+                  templateId:    frameStyle,
+                  size:          effectiveSize,
+                  monthsMap,
+                  formatId,
+                  specialDates:  cal.specialDates,
+                  weekStart:     cal.weekStart,
+                  calendarTitle: cal.calendarTitle,
+                  coverPhoto:    cal.coverPhotoData ?? undefined,
+                  coverYear:     cal.startYear,
+                  accentColor:   cal.accentColor,
+                  photoBg:       cal.photoBg,
+                });
+              }
             } catch (e) {
               console.error(e);
               setPdfError("Could not create the PDF. Please try again.");
@@ -704,6 +853,59 @@ export default function SizeSelector({ slug }: { slug: string }) {
           }}
           downloading={pdfCreating}
           downloadError={pdfError}
+          onUpload={async () => {
+            const sessionId = crypto.randomUUID();
+
+            // Upload via server-side proxy — avoids browser CORS on direct R2 PUTs
+            async function uploadBlob(blob: Blob, filename: string): Promise<string> {
+              const params = new URLSearchParams({ sessionId, filename });
+              const res = await fetch(`/api/upload?${params.toString()}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/pdf" },
+                body: blob,
+              });
+              if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error((data as { error?: string }).error ?? "Upload failed");
+              }
+              const { key } = await res.json() as { key: string };
+              return key;
+            }
+
+            if (isPolaroid) {
+              if (!effectiveSize || !preview?.photos.length) return [];
+              const { exportRetroPdfBlob } = await import("@/lib/printPdf");
+              const blob = await exportRetroPdfBlob(preview.photos, frameStyle, effectiveSize);
+              const key = await uploadBlob(blob, `polaroid-${Date.now()}.pdf`);
+              return [key];
+            } else {
+              // Calendar — skip upload if no photos added yet
+              const cal = preview?.calPreview;
+              const hasPhotos = cal?.photos.some(Boolean) || !!cal?.coverPhotoData;
+              if (!effectiveSize || !cal || !hasPhotos) return [];
+              const { exportCalendarPdfBlob } = await import("@/lib/calendarPdf");
+              const monthsMap = Array.from({ length: 12 }, (_, i) => {
+                const totalMonth = cal.startMonth + i;
+                return { month: totalMonth % 12, year: cal.startYear + Math.floor(totalMonth / 12) };
+              });
+              const blob = await exportCalendarPdfBlob({
+                photos:        cal.photos,
+                templateId:    frameStyle,
+                size:          effectiveSize,
+                monthsMap,
+                formatId,
+                specialDates:  cal.specialDates,
+                weekStart:     cal.weekStart,
+                calendarTitle: cal.calendarTitle,
+                coverPhoto:    cal.coverPhotoData ?? undefined,
+                coverYear:     cal.startYear,
+                accentColor:   cal.accentColor,
+                photoBg:       cal.photoBg,
+              });
+              const key = await uploadBlob(blob, `calendar-${Date.now()}.pdf`);
+              return [key];
+            }
+          }}
         />
       )}
     </div>

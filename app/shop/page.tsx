@@ -11,7 +11,7 @@ export default function ShopPage() {
         <div className="border-b border-stone-100 bg-white px-6 py-14">
           <div className="mx-auto max-w-6xl">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
-              Little Keepsakes
+              MomentStack
             </span>
             <h1 className="mt-3 font-serif text-5xl text-stone-800">
               Shop keepsakes

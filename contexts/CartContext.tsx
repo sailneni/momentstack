@@ -26,6 +26,7 @@ export type CartItem = {
   total: number;
   currency: string;
   photosCount: number;
+  r2Keys?: string[];
   addedAt: string;
   // Calendar-specific extras
   calendarYear?: number;

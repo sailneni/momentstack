@@ -108,12 +108,20 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+export type FrameVariant = { label: string; frameStyle: string };
+
 export default function DesignControls({
   design,
   onChange,
+  frameVariants,
+  activeFrameVariant,
+  onFrameVariantChange,
 }: {
   design: Design;
   onChange: (design: Design) => void;
+  frameVariants?: FrameVariant[];
+  activeFrameVariant?: string;
+  onFrameVariantChange?: (frameStyle: string) => void;
 }) {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -261,6 +269,33 @@ export default function DesignControls({
           </label>
         </div>
       </div>
+
+      {/* ── Frame style variants (e.g. Red Bow / Pink Gingham) ──────── */}
+      {frameVariants && frameVariants.length > 1 && onFrameVariantChange && (
+        <div>
+          <SectionLabel>Frame style</SectionLabel>
+          <div className="flex gap-2">
+            {frameVariants.map((v) => {
+              const active = activeFrameVariant === v.frameStyle;
+              return (
+                <button
+                  key={v.frameStyle}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onFrameVariantChange(v.frameStyle)}
+                  className={`flex flex-1 items-center justify-center rounded-xl border py-2 text-sm transition-colors ${
+                    active
+                      ? "border-rose-400 bg-rose-50 ring-1 ring-rose-300 text-rose-700 font-medium"
+                      : "border-stone-200 bg-white text-stone-500 hover:border-stone-300"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* ── Caption colour ─────────────────────────────────────────── */}
       {design.caption && (

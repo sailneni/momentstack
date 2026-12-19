@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useRef, type DragEvent, type ChangeEvent } from "react";
-import DesignControls, { defaultDesign, type Design } from "@/components/DesignControls";
+import DesignControls, { defaultDesign, type Design, type FrameVariant } from "@/components/DesignControls";
 import PhotoEditor, { defaultCrop, type Crop } from "@/components/PhotoEditor";
 import { usePreview } from "@/components/PreviewContext";
 import { calcPpi, getNaturalDimensions } from "@/lib/ppiCalc";
@@ -222,11 +222,17 @@ export default function PhotoUpload({
   size,
   templateId,
   formatId = "individual",
+  frameVariants,
+  activeFrameVariant,
+  onFrameVariantChange,
 }: {
   max: number;
   size: Size;
   templateId: string;
   formatId?: string;
+  frameVariants?: FrameVariant[];
+  activeFrameVariant?: string;
+  onFrameVariantChange?: (frameStyle: string) => void;
 }) {
   const [photos, setPhotos]       = useState<Photo[]>([]);
   const [activeId, setActiveId]   = useState("");
@@ -467,6 +473,9 @@ export default function PhotoUpload({
           <DesignControls
             design={active.design}
             onChange={(design) => updateActive({ design })}
+            frameVariants={frameVariants}
+            activeFrameVariant={activeFrameVariant}
+            onFrameVariantChange={onFrameVariantChange}
           />
         </div>
       )}

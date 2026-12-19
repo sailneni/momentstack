@@ -15,6 +15,11 @@ export type CalPreviewState = {
   calendarTitle: string;
   photos: Array<{ file: File; crop: Crop } | null>;
   hasCoverPhoto: boolean;
+  coverPhotoData: { file: File; crop: Crop } | null;
+  accentColor?: string;
+  photoBg?: string;
+  isA4?: boolean;
+  specialDates?: Record<number, number[]>;
 };
 
 type PreviewState = {

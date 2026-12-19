@@ -22,9 +22,9 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: "Little Keepsakes — Personalized Photo Prints",
+  title: "MomentStack — Personalized Photo Prints",
   description:
-    "Create beautiful Polaroid-style photo prints and personalized mini calendars. Upload your photos, choose a design, and we print and ship to you in Canada.",
+    "Create beautiful Polaroid-style photo prints and personalized photo calendars. Upload your photos, choose a design, and we print and ship to you in Canada.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

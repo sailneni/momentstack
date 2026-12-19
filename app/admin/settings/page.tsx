@@ -190,72 +190,96 @@ function ShippingSection() {
 }
 
 function PaymentSection() {
-  const stripeConfigured = !!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+  const interacEmail   = process.env.NEXT_PUBLIC_INTERAC_EMAIL   ?? "(not set)";
+  const businessName   = process.env.NEXT_PUBLIC_BUSINESS_NAME   ?? "(not set)";
 
   return (
     <div className="space-y-6">
-      {/* Stripe configuration */}
+      {/* Interac e-Transfer */}
       <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-4">
-        <h3 className="font-medium text-stone-800">Stripe configuration</h3>
+        <div className="flex items-center gap-3">
+          <h3 className="font-medium text-stone-800">Interac e-Transfer</h3>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Active payment method</span>
+        </div>
         <p className="text-sm text-stone-500">
-          Stripe processes card payments. Add these to{" "}
-          <code className="font-mono text-xs">.env.local</code>:
+          Customers are shown your Interac e-Transfer details at checkout. They send the payment to your bank, then click &quot;I&apos;ve sent the payment.&quot; You manually confirm receipt in the order detail view.
         </p>
 
-        <div className="space-y-3">
+        {/* Current config */}
+        <div className="rounded-xl bg-stone-50 p-4 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">Currently configured</p>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-center gap-3">
+              <span className="w-36 text-stone-500">Interac email</span>
+              <span className={`font-mono font-medium ${interacEmail === "(not set)" ? "text-amber-700" : "text-stone-800"}`}>{interacEmail}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="w-36 text-stone-500">Recipient name</span>
+              <span className={`font-medium ${businessName === "(not set)" ? "text-amber-700" : "text-stone-800"}`}>{businessName}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Env var instructions */}
+        <div>
+          <p className="mb-3 text-sm font-medium text-stone-700">Set these in <code className="font-mono text-xs">.env.local</code>:</p>
+          <div className="space-y-2">
+            {[
+              { varName: "NEXT_PUBLIC_INTERAC_EMAIL", hint: "The email address customers send e-Transfers to (shown at checkout)" },
+              { varName: "NEXT_PUBLIC_BUSINESS_NAME", hint: "Recipient name shown in Interac instructions (e.g. Moment Stack)" },
+            ].map(({ varName, hint }) => (
+              <div key={varName} className="rounded-xl bg-stone-50 p-3">
+                <code className="font-mono text-xs text-stone-700">{varName}=your_value_here</code>
+                <p className="mt-1 text-xs text-stone-400">{hint}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <strong>How payment verification works:</strong> When a customer clicks &quot;I&apos;ve sent the payment,&quot; the order moves to <em>Payment verification pending</em>. You receive an email notification. Open the order in Admin → Orders to confirm or reject the payment after checking your bank.
+        </div>
+      </div>
+
+      {/* Email notifications */}
+      <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-4">
+        <h3 className="font-medium text-stone-800">Email notifications (Resend)</h3>
+        <p className="text-sm text-stone-500">
+          Resend sends order confirmation emails to customers and payment notifications to you. Set in <code className="font-mono text-xs">.env.local</code>:
+        </p>
+        <div className="space-y-2">
           {[
-            { label: "Publishable key (client-safe)", varName: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", hint: "Starts with pk_live_ or pk_test_" },
-            { label: "Secret key (server only)", varName: "STRIPE_SECRET_KEY", hint: "Starts with sk_live_ or sk_test_. Never expose to browser." },
-            { label: "Webhook signing secret", varName: "STRIPE_WEBHOOK_SECRET", hint: "Starts with whsec_. From your Stripe Dashboard → Webhooks." },
-          ].map(({ label, varName, hint }) => (
-            <div key={varName} className="rounded-xl bg-stone-50 p-4">
-              <p className="text-sm font-medium text-stone-700">{label}</p>
-              <code className="mt-1 block font-mono text-xs text-stone-500">{varName}=your_key_here</code>
+            { varName: "RESEND_API_KEY",   hint: "From your Resend dashboard. Starts with re_" },
+            { varName: "EMAIL_FROM",       hint: "Verified sender address (must be verified in Resend)" },
+            { varName: "BUSINESS_EMAIL",   hint: "Admin notification destination (usually same as EMAIL_FROM)" },
+          ].map(({ varName, hint }) => (
+            <div key={varName} className="rounded-xl bg-stone-50 p-3">
+              <code className="font-mono text-xs text-stone-700">{varName}=your_value_here</code>
               <p className="mt-1 text-xs text-stone-400">{hint}</p>
             </div>
           ))}
         </div>
-
-        <div className={`rounded-xl border px-4 py-3 text-sm ${stripeConfigured ? "border-emerald-100 bg-emerald-50 text-emerald-800" : "border-amber-100 bg-amber-50 text-amber-800"}`}>
-          {stripeConfigured ? (
-            <>✓ Stripe publishable key detected. Add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET to enable live payments.</>
-          ) : (
-            <>Not yet configured. After adding keys, Stripe Elements will replace the placeholder payment form. The API route at <code className="font-mono text-xs">app/api/checkout/route.ts</code> is Stripe-ready.</>
-          )}
-        </div>
       </div>
 
-      {/* Payout / bank details */}
+      {/* File storage */}
       <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-4">
-        <h3 className="font-medium text-stone-800">Payout bank account</h3>
+        <h3 className="font-medium text-stone-800">File storage (Cloudflare R2)</h3>
         <p className="text-sm text-stone-500">
-          Stripe transfers earnings to your registered bank account. Configure this in your{" "}
-          <a
-            href="https://dashboard.stripe.com/settings/payouts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-rose-500 hover:underline"
-          >
-            Stripe Dashboard → Payouts
-          </a>
-          . Do not enter bank details here — Stripe handles them securely.
+          Customer photos are uploaded directly to Cloudflare R2. Admin can download files from the order detail page. Files are automatically deleted when an order is marked as shipped.
         </p>
-
-        <div className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <strong>Security note:</strong> Bank details are managed exclusively through Stripe&apos;s encrypted onboarding. This admin portal never stores or displays raw banking information.
-        </div>
-
-        <div className="space-y-3 text-sm text-stone-600">
-          <p className="font-medium text-stone-700">Canadian bank account requirements for Stripe:</p>
-          <ul className="space-y-1 ml-4 list-disc text-stone-500">
-            <li>Institution number (3 digits)</li>
-            <li>Transit (branch) number (5 digits)</li>
-            <li>Account number (7–12 digits)</li>
-            <li>Legal business name matching your Stripe account</li>
-          </ul>
-          <p className="text-xs text-stone-400">
-            Stripe requires a completed Stripe Connect onboarding before payouts begin. Visit your Stripe Dashboard to complete this.
-          </p>
+        <div className="space-y-2">
+          {[
+            { varName: "R2_ACCOUNT_ID",        hint: "Your Cloudflare account ID" },
+            { varName: "R2_ACCESS_KEY_ID",     hint: "R2 API token key ID" },
+            { varName: "R2_SECRET_ACCESS_KEY", hint: "R2 API token secret (server-only, never exposed to browser)" },
+            { varName: "R2_BUCKET_NAME",       hint: "R2 bucket name (e.g. littlekeepsakes)" },
+            { varName: "R2_PUBLIC_URL",        hint: "Public bucket domain (from R2 → Public Access)" },
+          ].map(({ varName, hint }) => (
+            <div key={varName} className="rounded-xl bg-stone-50 p-3">
+              <code className="font-mono text-xs text-stone-700">{varName}=your_value_here</code>
+              <p className="mt-1 text-xs text-stone-400">{hint}</p>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -263,12 +287,12 @@ function PaymentSection() {
       <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-3">
         <h3 className="font-medium text-stone-800">Admin account</h3>
         <p className="text-sm text-stone-500">
-          Set these in <code className="font-mono text-xs">.env.local</code>:
+          Set in <code className="font-mono text-xs">.env.local</code>:
         </p>
         <div className="space-y-2">
           {[
             { varName: "ADMIN_PASSWORD", hint: "Password for admin portal login" },
-            { varName: "ADMIN_SECRET", hint: "Random secret for session token signing (any string)" },
+            { varName: "ADMIN_SECRET",   hint: "Random secret for session token signing (any long random string)" },
           ].map(({ varName, hint }) => (
             <div key={varName} className="flex items-start gap-3">
               <EnvNote varName={varName} />
@@ -276,9 +300,6 @@ function PaymentSection() {
             </div>
           ))}
         </div>
-        <p className="text-xs text-stone-400">
-          Phase 5 will add multi-user admin accounts with role-based permissions via Neon.
-        </p>
       </div>
     </div>
   );

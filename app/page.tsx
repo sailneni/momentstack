@@ -78,7 +78,7 @@ function TemplateStrip() {
             </h2>
             <p className="mt-3 max-w-sm text-stone-500 text-sm leading-relaxed">
               Each Polaroid design is crafted to look beautiful at 300 DPI.
-              We also offer 12 photo calendar designs —{" "}
+              We also offer 21 photo calendar designs —{" "}
               <Link href="/shop/mini-calendar" className="text-rose-400 hover:underline">
                 browse calendars →
               </Link>
@@ -88,7 +88,7 @@ function TemplateStrip() {
             href="/shop"
             className="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-stone-200 px-5 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:border-rose-300 hover:text-rose-500"
           >
-            Browse all 18 designs
+            Browse all 27 designs
             <span className="text-stone-300">→</span>
           </Link>
         </div>
@@ -106,7 +106,7 @@ function TemplateStrip() {
           <span className="h-3 w-px bg-stone-200" />
           <span>✦ Ships across Canada</span>
           <span className="h-3 w-px bg-stone-200" />
-          <span>✦ 12 calendar designs too</span>
+          <span>✦ 21 calendar designs too</span>
         </div>
 
       </div>
@@ -156,7 +156,7 @@ export default function Home() {
             <FeaturePill icon="✏️" label="Canva-style editor" />
             <FeaturePill icon="🇨🇦" label="Shipped across Canada" />
             <FeaturePill icon="🎁" label="Perfect for gifting" />
-            <FeaturePill icon="📐" label="4 × 6 inch & mini sizes" />
+            <FeaturePill icon="📐" label="Mini, Standard & A4 sizes" />
           </div>
         </section>
 
@@ -171,7 +171,7 @@ export default function Home() {
               <HowItWorksStep
                 number="01"
                 title="Choose a product"
-                description="Pick Polaroid photo cuts or a mini photo calendar. Then choose individual or ring-bound."
+                description="Pick Polaroid photo cuts or a photo calendar (Mini, Standard, or A4). Then choose your size and format."
               />
               <HowItWorksStep
                 number="02"
@@ -216,11 +216,11 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-stone-200 bg-[#faf7f2] px-6 py-10 text-center text-sm text-stone-500">
-        <p className="font-serif text-lg text-stone-700">Little Keepsakes</p>
+        <p className="font-serif text-lg text-stone-700">MomentStack</p>
         <p className="mt-2">
           Personalized photo prints, made with love in Canada.
         </p>
-        <p className="mt-4">© 2026 Little Keepsakes. All rights reserved.</p>
+        <p className="mt-4">© 2026 MomentStack. All rights reserved.</p>
       </footer>
     </div>
   );

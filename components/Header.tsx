@@ -48,7 +48,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-[#faf7f2]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="font-serif text-2xl tracking-tight text-stone-800">
-          Little Keepsakes
+          MomentStack
         </Link>
 
         <nav className="flex items-center gap-6 text-sm text-stone-600">

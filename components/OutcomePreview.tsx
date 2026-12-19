@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import PrintFrame from "@/components/PrintFrame";
 import CalendarPage, { months } from "@/components/CalendarPage";
+import CalendarA4Page from "@/components/CalendarA4Page";
 import { defaultDesign } from "@/components/DesignControls";
 import { usePreview, type PreviewPhoto, type CalPreviewState } from "@/components/PreviewContext";
 import type { Size } from "@/data/sizes";
@@ -490,10 +491,27 @@ function CalendarDesignShowcase({
   size: Size;
   formatId: string;
 }) {
+  const isA4 = frameStyle.startsWith("a4-");
   const templateName =
     templates.find((t) => t.id === frameStyle || t.frameStyle === frameStyle)?.name ?? "Design";
   const previewMonth = new Date().getMonth();
   const previewYear = new Date().getFullYear() + 1;
+
+  if (isA4) {
+    return (
+      <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-4">
+        <div className="mb-3 flex-shrink-0">
+          <p className="font-serif text-lg text-stone-800">{templateName}</p>
+          <p className="text-xs text-stone-400 mt-0.5">A4 · all 12 months on one page</p>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto">
+          <div className="overflow-hidden rounded-lg border border-stone-200 shadow-sm">
+            <CalendarA4Page templateId={frameStyle} year={previewYear} photos={[]} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -534,6 +552,61 @@ function CalendarDesignShowcase({
   );
 }
 
+/* ── step 3+: A4 full-page live preview ─────────────────────────── */
+
+function A4LivePreview({
+  calPreview,
+  frameStyle,
+}: {
+  calPreview: CalPreviewState;
+  frameStyle: string;
+}) {
+  const a4Photos = calPreview.photos.map((p) =>
+    p ? { file: p.file, crop: p.crop } : null
+  );
+  const areaCount = frameStyle.startsWith("a4-collage")
+    ? 7
+    : frameStyle.startsWith("a4-polaroid-grid")
+    ? 12
+    : 1;
+  const photoCount = a4Photos.filter(Boolean).length;
+
+  return (
+    <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-4">
+      <div className="mb-3 flex flex-shrink-0 items-center justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">
+            Live preview
+          </p>
+          <h3 className="mt-0.5 font-serif text-lg text-stone-800">
+            A4 Calendar {calPreview.startYear}
+          </h3>
+        </div>
+        <span className={`rounded-full px-3 py-1 text-xs font-medium ${
+          photoCount >= areaCount ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500"
+        }`}>
+          {photoCount}/{areaCount} photo{areaCount !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-auto">
+        <div className="overflow-hidden rounded-lg border border-stone-200 shadow-md">
+          <CalendarA4Page
+            templateId={frameStyle}
+            year={calPreview.startYear}
+            startMonth={calPreview.startMonth}
+            weekStart={calPreview.weekStart}
+            calendarTitle={calPreview.calendarTitle}
+            accentColor={calPreview.accentColor}
+            photos={a4Photos}
+            specialDates={calPreview.specialDates}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── step 3+: calendar live preview ─────────────────────────────── */
 
 function CalendarLivePreview({
@@ -547,11 +620,16 @@ function CalendarLivePreview({
   size: Size;
   formatId: string;
 }) {
+  const isA4 = frameStyle.startsWith("a4-");
   const [localSlot, setLocalSlot] = useState(calPreview.activeSlot);
 
   useEffect(() => {
     setLocalSlot(calPreview.activeSlot);
   }, [calPreview.activeSlot]);
+
+  if (isA4) {
+    return <A4LivePreview calPreview={calPreview} frameStyle={frameStyle} />;
+  }
 
   const { month, year } = slotToDate(localSlot, calPreview.startMonth, calPreview.startYear);
   const slotPhoto = calPreview.photos[localSlot] ?? null;
@@ -591,9 +669,14 @@ function CalendarLivePreview({
             formatId={formatId}
             weekStart={calPreview.weekStart}
             calendarTitle={calPreview.calendarTitle}
+            accentColor={calPreview.accentColor}
+            photoBg={calPreview.photoBg}
+            specialDates={calPreview.specialDates?.[localSlot] ?? []}
           >
             {slotPhoto ? (
               <CalSlotImg file={slotPhoto.file} crop={slotPhoto.crop} />
+            ) : calPreview.photoBg ? (
+              <div className="absolute inset-0" style={{ backgroundColor: calPreview.photoBg }} />
             ) : (
               <div
                 className="absolute inset-0"

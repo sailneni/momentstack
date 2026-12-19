@@ -293,3 +293,18 @@ export async function exportRetroPdf(
 
   pdf.save(`polaroid-prints-${size.id}-${templateId}.pdf`);
 }
+
+export async function exportRetroPdfBlob(
+  photos: PrintPhoto[],
+  templateId: string,
+  size: Size
+): Promise<Blob> {
+  const page = [size.widthMm + BLEED * 2, size.heightMm + BLEED * 2];
+  const pdf  = new jsPDF({ unit: "mm", format: page, orientation: "portrait" });
+  for (const [index, photo] of photos.entries()) {
+    if (index > 0) pdf.addPage(page, "portrait");
+    const data = await drawPrint(photo, templateId, size);
+    pdf.addImage(data, "JPEG", 0, 0, page[0], page[1]);
+  }
+  return pdf.output("blob");
+}

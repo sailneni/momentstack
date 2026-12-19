@@ -19,6 +19,8 @@ type Props = {
   onDownload: () => void;
   downloading: boolean;
   downloadError: string;
+  /** If provided, called before addItem() to upload files and return R2 keys. */
+  onUpload?: () => Promise<string[]>;
   // Calendar extras passed through for cart metadata
   calendarYear?: number;
   calendarStartMonth?: number;
@@ -48,6 +50,7 @@ export default function OrderSummary({
   onDownload,
   downloading,
   downloadError,
+  onUpload,
   calendarYear,
   calendarStartMonth,
   calendarTitle,
@@ -62,6 +65,8 @@ export default function OrderSummary({
 
   const [addedToCart, setAddedToCart] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   if (!product || !format) return null;
 
@@ -75,7 +80,20 @@ export default function OrderSummary({
   const isReady = photosReady >= totalUnits || productSlug === "mini-calendar";
   const missing = Math.max(0, totalUnits - photosReady);
 
-  function handleAddToCart() {
+  async function handleAddToCart() {
+    setUploadError("");
+    let r2Keys: string[] | undefined;
+    if (onUpload) {
+      setUploading(true);
+      try {
+        r2Keys = await onUpload();
+      } catch (err) {
+        setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+        setUploading(false);
+        return;
+      }
+      setUploading(false);
+    }
     cart.addItem({
       productSlug,
       productName: product!.name,
@@ -92,6 +110,7 @@ export default function OrderSummary({
       total,
       currency: product!.currency,
       photosCount: photosReady,
+      r2Keys,
       calendarYear,
       calendarStartMonth,
       calendarTitle,
@@ -187,14 +206,17 @@ export default function OrderSummary({
             </Link>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!isReady}
-            className="w-full rounded-full bg-stone-800 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
-          >
-            {justAdded ? "Added! ✓" : "Add to cart"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!isReady || uploading}
+              className="w-full rounded-full bg-stone-800 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
+            >
+              {uploading ? "Preparing your files…" : justAdded ? "Added! ✓" : "Add to cart"}
+            </button>
+            {uploadError && <p className="text-center text-xs text-rose-600">{uploadError}</p>}
+          </>
         )}
 
         {/* Secondary: Download PDF */}

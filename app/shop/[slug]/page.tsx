@@ -74,7 +74,7 @@ async function ProductDetails({ params }: { params: Params }) {
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
         {product.slug === "polaroid-cuts"
           ? "Polaroid photo cuts"
-          : "Mini photo calendar"}
+          : "Photo calendar"}
       </span>
       <h1 className="mt-2 font-serif text-4xl text-stone-800">
         {product.name}

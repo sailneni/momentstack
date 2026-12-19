@@ -26,10 +26,10 @@ export const products: Product[] = [
   },
   {
     slug: "mini-calendar",
-    name: "Mini Photo Calendar",
+    name: "Photo Calendar",
     tagline: "Twelve months of your memories.",
     description:
-      "Create a personalized calendar with a different photo for every month. Available as a self-standing easel desk calendar or a ring-bound flip calendar.",
+      "Create a personalized photo calendar. Mini and Standard sizes give you 12 individual monthly cards — displayed on an easel or flipped on a ring binder. A4 (210 × 297 mm) fits all 12 months on a single page, perfect for a wall or desk.",
     accentFrom: "from-sky-50",
     accentTo: "to-teal-50",
     pricePerUnit: 1.50,
