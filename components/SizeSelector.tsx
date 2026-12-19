@@ -644,7 +644,7 @@ export default function SizeSelector({ slug }: { slug: string }) {
       } else if (idx <= (isA4 ? 1 : 2)) {
         // Back to Template
         setTemplateId(""); setFrameStyle("");
-        preview?.update({ photos: [], frameStyle: "", step: idx });
+        preview?.update({ photos: [], frameStyle: "", calPreview: null, step: idx });
       } else {
         preview?.update({ step: idx });
       }
@@ -692,7 +692,9 @@ export default function SizeSelector({ slug }: { slug: string }) {
     setTemplateId(tid);
     setFrameStyle(fs);
     const nextStep = stepKeys.length - 1; // last step (photos/calendar)
-    preview?.update({ frameStyle: fs, photos: [], step: nextStep });
+    // OutcomePreview's live-preview branch requires step >= 3; A4 calendar
+    // only has 3 wizard steps (nextStep = 2), so we bump the preview step to 3.
+    preview?.update({ frameStyle: fs, photos: [], calPreview: null, step: Math.max(nextStep, 3) });
     setStep(nextStep);
   }
 

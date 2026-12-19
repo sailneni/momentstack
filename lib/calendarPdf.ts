@@ -1091,7 +1091,13 @@ async function drawMonth(
 
     const cellW   = (width - 16 * u) / 7;
     const gridTop = calTop + (calendarTitle ? 15.5 : 12.5) * u;
+    // Clip grid drawing to the safe zone above the bottom floral corners (22u tall).
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height - 22 * u);
+    ctx.clip();
     drawCalGrid(ctx, month, year, specialDates, 8 * u, gridTop, cellW, 5 * u, green, "#292524", 3 * u, weekStart);
+    ctx.restore();
   }
 
   // ── MINI-MUSIC (portrait) ─────────────────────────────────────────────────────
@@ -1729,6 +1735,9 @@ async function drawA4Page(
   ctx.fillRect(0, 0, W, H);
 
   // ── PHOTO AREA (template-specific) ─────────────────────────────────────────
+  // Top clearance for hole punch (≈4.5cqw ≈ 9.5mm): keeps content away from the top
+  // punch zone. Applied to all templates where the photo would otherwise start at y=0.
+  const holeTop = Math.round(W * 0.045);
   let photoEndY = 0; // bottom of the photo area
 
   if (templateId === "a4-collage") {
@@ -1739,21 +1748,21 @@ async function drawA4Page(
     const smCols = 2;
     const smRows = 3;
     const smW = Math.round((W - largW - gap * (smCols + 1)) / smCols);
-    const smH = Math.round((photoEndY - gap * (smRows + 1)) / smRows);
+    const smH = Math.round((photoEndY - holeTop - gap * (smRows + 1)) / smRows);
 
-    // Large hero photo (slot 0)
+    // Large hero photo (slot 0) — starts at holeTop for hole-punch clearance
     if (ph(0)) {
-      await drawPhoto(ctx, ph(0), 0, 0, largW, photoEndY);
+      await drawPhoto(ctx, ph(0), 0, holeTop, largW, photoEndY - holeTop);
     } else {
       ctx.fillStyle = photoBg ?? "#D1D5DB";
-      ctx.fillRect(0, 0, largW, photoEndY);
+      ctx.fillRect(0, holeTop, largW, photoEndY - holeTop);
     }
     // 6 small photos (slots 1–6)
     for (let si = 0; si < 6; si++) {
       const col = si % smCols;
       const row = Math.floor(si / smCols);
       const sx = largW + gap * (col + 1) + col * smW;
-      const sy = gap * (row + 1) + row * smH;
+      const sy = holeTop + gap * (row + 1) + row * smH;
       if (ph(si + 1)) {
         await drawPhoto(ctx, ph(si + 1), sx, sy, smW, smH);
       } else {
@@ -1778,11 +1787,11 @@ async function drawA4Page(
       ctx.font         = `italic ${Math.round(W * 0.03)}px Georgia, serif`;
       ctx.textAlign    = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(`${calendarTitle} · ${headerYear}`, W / 2, margin + titleH / 2);
+      ctx.fillText(`${calendarTitle} · ${headerYear}`, W / 2, holeTop + margin + titleH / 2);
     }
 
-    const gridTop  = margin + titleH;
-    const availH   = H - gridTop - margin;
+    const gridTop  = holeTop + margin + titleH;        // shift down for hole-punch clearance
+    const availH   = H - gridTop - margin - Math.round(W * 0.04); // 4cqw bottom margin
     const cellW    = Math.round((W - 2 * margin - gapX * (pCols - 1)) / pCols);
     const cellH    = Math.round((availH - gapY * (pRows - 1)) / pRows);
     const pad      = Math.round(cellW * 0.05);
@@ -1897,7 +1906,7 @@ async function drawA4Page(
     // Framed photo with double border, top 28% of page
     photoEndY = Math.round(H * 0.28);
     const marginX  = Math.round(W * 0.08);
-    const marginY  = Math.round(H * 0.02);
+    const marginY  = holeTop; // matches browser "margin: 5cqw 8cqw 0" (was H*0.02 ≈ 2cqw)
     const frameW   = W - marginX * 2;
     const frameH   = photoEndY - marginY * 2;
     const outerPad = Math.round(W * 0.014);
@@ -1958,10 +1967,10 @@ async function drawA4Page(
     photoEndY = Math.round(H * 0.30);
 
     if (ph(0)) {
-      await drawPhoto(ctx, ph(0), 0, 0, W, photoEndY);
+      await drawPhoto(ctx, ph(0), 0, holeTop, W, photoEndY - holeTop);
     } else {
       ctx.fillStyle = photoBg ?? "#D1D5DB";
-      ctx.fillRect(0, 0, W, photoEndY);
+      ctx.fillRect(0, holeTop, W, photoEndY - holeTop);
     }
 
     // Gradient overlay
@@ -1985,10 +1994,10 @@ async function drawA4Page(
     photoEndY    = Math.round(H * 0.33);  // includes strip + diagonal accent area
 
     if (ph(0)) {
-      await drawPhoto(ctx, ph(0), 0, 0, W, stripH);
+      await drawPhoto(ctx, ph(0), 0, holeTop, W, stripH - holeTop);
     } else {
       ctx.fillStyle = photoBg ?? "#D1D5DB";
-      ctx.fillRect(0, 0, W, stripH);
+      ctx.fillRect(0, holeTop, W, stripH - holeTop);
     }
 
     // Diagonal accent fill below strip
@@ -2017,10 +2026,10 @@ async function drawA4Page(
     photoEndY = Math.round(H * 0.27);
 
     if (ph(0)) {
-      await drawPhoto(ctx, ph(0), 0, 0, W, photoEndY);
+      await drawPhoto(ctx, ph(0), 0, holeTop, W, photoEndY - holeTop);
     } else {
       ctx.fillStyle = photoBg ?? "#D1D5DB";
-      ctx.fillRect(0, 0, W, photoEndY);
+      ctx.fillRect(0, holeTop, W, photoEndY - holeTop);
     }
   }
 
@@ -2072,7 +2081,12 @@ async function drawA4Page(
   const mgnY  = Math.round(H * 0.006);
   const gapX  = Math.round(W * 0.012);
   const gapY  = Math.round(H * 0.007);
-  const availH = H - gridStartY - mgnY;
+  // Reserve bottom clearance matching browser bottom padding:
+  // a4-floral needs 18cqw for the corner art zone; all others need a minimum 4cqw margin.
+  const bottomClearance = (templateId === "a4-floral" || templateId === "a4-floral-rose")
+    ? Math.round(W * 0.18)
+    : Math.round(W * 0.04);
+  const availH = H - gridStartY - mgnY - bottomClearance;
   const cellW = Math.round((W - mgnX * 2 - gapX * (cols - 1)) / cols);
   const cellH = Math.round((availH - gapY * (rows - 1)) / rows);
 

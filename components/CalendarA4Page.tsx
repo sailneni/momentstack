@@ -104,13 +104,14 @@ function MiniMonth({
         {cells.map((day, i) => {
           const isSpecial = day !== null && specialDates?.includes(day);
           return (
-            <span key={i} style={{
-              color: isSpecial ? accentColor : numColor,
-              textAlign: "center",
-              lineHeight: "1.5",
-              fontWeight: isSpecial ? "bold" : undefined,
-            }}>
-              {isSpecial ? "♥" : (day ?? "")}
+            <span key={i} style={{ textAlign: "center", lineHeight: "1.5" }}>
+              {day !== null && (
+                isSpecial ? (
+                  <span style={{ display: "inline-block", lineHeight: 1, color: "#f43f5e", transform: "scale(1.3)", transformOrigin: "center" }}>♥</span>
+                ) : (
+                  <span style={{ color: numColor }}>{day}</span>
+                )
+              )}
             </span>
           );
         })}
@@ -216,8 +217,10 @@ export default function CalendarA4Page({
 
     return (
       <div style={{ aspectRatio: A4_RATIO, backgroundColor: bg, containerType: "inline-size", position: "relative", overflow: "hidden" }}>
+        {/* Hole-punch clearance */}
+        <div style={{ height: "5cqw" }} />
         {/* Photo area */}
-        <div style={{ position: "relative", height: "38cqw", overflow: "hidden", backgroundColor: "#D1D5DB" }}>
+        <div style={{ position: "relative", height: "33cqw", overflow: "hidden", backgroundColor: "#D1D5DB" }}>
           {children ?? (photos ? <PhotoFrame photo={ph(0)} style={{ position: "absolute", inset: 0 }} /> : null)}
         </div>
 
@@ -249,8 +252,8 @@ export default function CalendarA4Page({
     const accent = accentColor ?? "#D4A017";
     return (
       <div style={{ aspectRatio: A4_RATIO, backgroundColor: "#111111", containerType: "inline-size", position: "relative", overflow: "hidden" }}>
-        {/* Full-width photo top */}
-        <div style={{ position: "relative", height: "40cqw", overflow: "hidden", backgroundColor: "#2A2A2A" }}>
+        {/* Full-width photo top — 5cqw spacer leaves room for hole punch */}
+        <div style={{ position: "relative", height: "35cqw", marginTop: "5cqw", overflow: "hidden", backgroundColor: "#2A2A2A" }}>
           {children ?? (photos ? <PhotoFrame photo={ph(0)} style={{ position: "absolute", inset: 0 }} /> : null)}
           {/* Gradient overlay + year */}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%)" }} />
@@ -283,8 +286,8 @@ export default function CalendarA4Page({
     const collageBg = "#F3F4F6";
     return (
       <div style={{ aspectRatio: A4_RATIO, backgroundColor: "#FFFFFF", containerType: "inline-size", position: "relative", overflow: "hidden" }}>
-        {/* Photo collage: 1 large (left) + 2×3 grid (right) */}
-        <div style={{ display: "flex", height: "48cqw", gap: "0.6cqw", padding: "3cqw 3cqw 0.6cqw" }}>
+        {/* Photo collage: 1 large (left) + 2×3 grid (right) — 5cqw top gap for hole punch */}
+        <div style={{ display: "flex", height: "43cqw", marginTop: "5cqw", gap: "0.6cqw", padding: "0 3cqw 0.6cqw" }}>
           {/* Large photo left */}
           <div style={{ flex: "0 0 48%", position: "relative", overflow: "hidden", backgroundColor: collageBg }}>
             {children ?? (photos ? <PhotoFrame photo={ph(0)} style={{ position: "absolute", inset: 0 }} /> : <div style={{ position: "absolute", inset: 0, backgroundColor: collageBg }} />)}
@@ -323,7 +326,7 @@ export default function CalendarA4Page({
     const ink = "#292524";
     const accentC = "#78716C";
     return (
-      <div style={{ aspectRatio: A4_RATIO, backgroundColor: frameBg, containerType: "inline-size", position: "relative", overflow: "hidden", padding: "2cqw" }}>
+      <div style={{ aspectRatio: A4_RATIO, backgroundColor: frameBg, containerType: "inline-size", position: "relative", overflow: "hidden", padding: "5cqw 2cqw 2cqw" }}>
         {calendarTitle && (
           <div style={{ textAlign: "center", color: ink, fontSize: "3cqw", fontFamily: "Georgia, serif", fontStyle: "italic", marginBottom: "1cqw" }}>
             {calendarTitle} · {year}
@@ -500,8 +503,8 @@ export default function CalendarA4Page({
 
     return (
       <div style={{ aspectRatio: A4_RATIO, backgroundColor: bg, containerType: "inline-size", position: "relative", overflow: "hidden" }}>
-        {/* Photo strip */}
-        <div style={{ position: "relative", height: "36cqw", overflow: "hidden", backgroundColor: isLight ? "#E5E7EB" : "#1A1A1A" }}>
+        {/* Photo strip — 5cqw top spacer leaves room for hole punch */}
+        <div style={{ position: "relative", height: "31cqw", marginTop: "5cqw", overflow: "hidden", backgroundColor: isLight ? "#E5E7EB" : "#1A1A1A" }}>
           {children ?? (photos ? <PhotoFrame photo={ph(0)} style={{ position: "absolute", inset: 0 }} /> : null)}
           {/* Accent bar at bottom of photo */}
           <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "1.5cqw", backgroundColor: accent }} />
