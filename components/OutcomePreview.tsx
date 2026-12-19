@@ -733,7 +733,6 @@ export default function OutcomePreview({
   productSlug: string;
 }) {
   const preview = usePreview();
-  const [selectedIdx, setSelectedIdx] = useState(0);
 
   const step = preview?.step ?? 0;
   const {
@@ -742,12 +741,17 @@ export default function OutcomePreview({
     formatId = "",
     size = null,
     calPreview = null,
+    activePhotoIdx = 0,
   } = preview ?? {};
 
   const isCalendar = productSlug !== "polaroid-cuts";
-  const safeIdx = photos.length > 0 ? Math.min(selectedIdx, photos.length - 1) : 0;
+  const safeIdx = photos.length > 0 ? Math.min(activePhotoIdx, photos.length - 1) : 0;
   const selectedPhoto = photos[safeIdx] ?? null;
   const firstPhoto = photos[0] ?? null;
+
+  function setSelectedIdx(i: number) {
+    preview?.update({ activePhotoIdx: i });
+  }
 
   /* Step 0 — product showcase */
   if (step === 0) {

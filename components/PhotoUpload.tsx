@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useRef, type DragEvent, type ChangeEvent } from "react";
+import { useState, useRef, type DragEvent, type ChangeEvent } from "react";
 import DesignControls, { defaultDesign, type Design, type FrameVariant } from "@/components/DesignControls";
 import PhotoEditor, { defaultCrop, type Crop } from "@/components/PhotoEditor";
 import { usePreview } from "@/components/PreviewContext";
@@ -40,96 +40,6 @@ function QualityBadge({ status, ppi }: { status: QualityStatus; ppi: number }) {
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
       {m.label} · {ppi} PPI
     </span>
-  );
-}
-
-/* ── tiny circular thumbnail ─────────────────────────────────────── */
-
-function TinyThumb({
-  photo,
-  index,
-  active,
-  quality,
-  onSelect,
-  onMoveLeft,
-  onMoveRight,
-  canMoveLeft,
-  canMoveRight,
-}: {
-  photo: Photo;
-  index: number;
-  active: boolean;
-  quality: PhotoQuality | null;
-  onSelect: () => void;
-  onMoveLeft: () => void;
-  onMoveRight: () => void;
-  canMoveLeft: boolean;
-  canMoveRight: boolean;
-}) {
-  const attach = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img) return;
-      const url = URL.createObjectURL(photo.file);
-      img.src = url;
-      return () => URL.revokeObjectURL(url);
-    },
-    [photo.file]
-  );
-
-  const blocking = quality ? isBlocking(quality.status) : false;
-
-  return (
-    <div className="group relative">
-      <button
-        type="button"
-        onClick={onSelect}
-        aria-pressed={active}
-        title={`Photo ${index}${photo.design.caption ? ` — ${photo.design.caption}` : ""}`}
-        className={`relative h-11 w-11 overflow-hidden rounded-full border-2 transition-all duration-200 ${
-          active
-            ? "scale-110 border-rose-400 ring-2 ring-rose-200 ring-offset-1 shadow-md"
-            : blocking
-            ? "border-rose-300 opacity-80 hover:opacity-100"
-            : "border-stone-200 opacity-60 hover:opacity-90 hover:border-stone-300"
-        }`}
-      >
-        <img ref={attach} alt={`Photo ${index}`} className="h-full w-full object-cover" />
-        <span className="absolute bottom-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-stone-800/65 text-[8px] font-bold text-white">
-          {index}
-        </span>
-        {blocking && (
-          <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[7px] font-bold text-white" title="Resolution too low for printing">
-            !
-          </span>
-        )}
-        {quality && quality.status === "acceptable" && (
-          <span className="absolute left-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[7px] font-bold text-white" title="Acceptable quality">
-            ~
-          </span>
-        )}
-      </button>
-      {/* Reorder arrows */}
-      <div className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-        <button
-          type="button"
-          disabled={!canMoveLeft}
-          onClick={onMoveLeft}
-          title="Move left"
-          className="flex h-4 w-4 items-center justify-center rounded bg-stone-200 text-[9px] text-stone-600 transition-colors hover:bg-rose-200 disabled:opacity-30"
-        >
-          ◀
-        </button>
-        <button
-          type="button"
-          disabled={!canMoveRight}
-          onClick={onMoveRight}
-          title="Move right"
-          className="flex h-4 w-4 items-center justify-center rounded bg-stone-200 text-[9px] text-stone-600 transition-colors hover:bg-rose-200 disabled:opacity-30"
-        >
-          ▶
-        </button>
-      </div>
-    </div>
   );
 }
 
@@ -234,20 +144,26 @@ export default function PhotoUpload({
   activeFrameVariant?: string;
   onFrameVariantChange?: (frameStyle: string) => void;
 }) {
-  const [photos, setPhotos]       = useState<Photo[]>([]);
-  const [activeId, setActiveId]   = useState("");
-  const [message, setMessage]     = useState("");
+  const [photos, setPhotos]         = useState<Photo[]>([]);
+  const [message, setMessage]       = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
-  const [qualities, setQualities] = useState<Record<string, PhotoQuality>>({});
-  const [creating, setCreating]   = useState(false);
-  const [pdfError, setPdfError]   = useState("");
+  const [qualities, setQualities]   = useState<Record<string, PhotoQuality>>({});
+  const [creating, setCreating]     = useState(false);
+  const [pdfError, setPdfError]     = useState("");
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
   const preview = usePreview();
-  const active  = photos.find((p) => p.id === activeId);
 
-  function syncPreview(next: Photo[]) {
-    preview?.update({ photos: next });
+  // Active photo driven by the shared context index (synced with the left preview)
+  const contextIdx = preview?.activePhotoIdx ?? 0;
+  const activeIdx  = photos.length > 0 ? Math.min(contextIdx, photos.length - 1) : 0;
+  const active     = photos[activeIdx] ?? null;
+
+  function syncPreview(next: Photo[], newActiveIdx?: number) {
+    preview?.update({
+      photos: next,
+      ...(newActiveIdx !== undefined ? { activePhotoIdx: newActiveIdx } : {}),
+    });
   }
 
   async function computeQuality(photo: Photo, thisCrop: Crop): Promise<PhotoQuality> {
@@ -266,7 +182,6 @@ export default function PhotoUpload({
     const space = Math.max(max - photos.length, 0);
     const toAdd = fresh.slice(0, space);
 
-    // Load natural dimensions
     const dims = await Promise.all(toAdd.map((f) => getNaturalDimensions(f)));
 
     const added: Photo[] = toAdd.map((file, i) => ({
@@ -279,11 +194,10 @@ export default function PhotoUpload({
     }));
 
     const next = [...photos, ...added];
+    const newActiveIdx = added.length > 0 ? next.length - 1 : activeIdx;
     setPhotos(next);
-    syncPreview(next);
-    if (added.length > 0) setActiveId(added[added.length - 1].id);
+    syncPreview(next, newActiveIdx);
 
-    // Compute PPI for each new photo
     const newQualities: Record<string, PhotoQuality> = {};
     await Promise.all(
       added.map(async (p) => {
@@ -301,37 +215,29 @@ export default function PhotoUpload({
   }
 
   function updateActive(changes: Partial<Pick<Photo, "crop" | "design">>) {
-    const next = photos.map((p) => (p.id === activeId ? { ...p, ...changes } : p));
+    const next = photos.map((p, i) => (i === activeIdx ? { ...p, ...changes } : p));
     setPhotos(next);
     syncPreview(next);
 
-    // Re-compute PPI when crop changes
-    if (changes.crop) {
-      const updated = next.find((p) => p.id === activeId);
-      if (updated) {
-        computeQuality(updated, changes.crop).then((q) =>
-          setQualities((prev) => ({ ...prev, [activeId]: q }))
-        );
-      }
+    if (changes.crop && active) {
+      const updated = { ...active, ...changes };
+      computeQuality(updated, changes.crop).then((q) =>
+        setQualities((prev) => ({ ...prev, [updated.id]: q }))
+      );
     }
   }
 
   function removeActive() {
-    const next = photos.filter((p) => p.id !== activeId);
+    const next = photos.filter((_, i) => i !== activeIdx);
     setPhotos(next);
-    syncPreview(next);
-    setQualities((q) => { const n = { ...q }; delete n[activeId]; return n; });
-    setActiveId(next[0]?.id ?? "");
+    const newActiveIdx = Math.min(activeIdx, Math.max(0, next.length - 1));
+    syncPreview(next, newActiveIdx);
+    if (active) setQualities((q) => { const n = { ...q }; delete n[active.id]; return n; });
   }
 
-  function movePhoto(id: string, dir: -1 | 1) {
-    const idx = photos.findIndex((p) => p.id === id);
-    const target = idx + dir;
-    if (target < 0 || target >= photos.length) return;
-    const next = [...photos];
-    [next[idx], next[target]] = [next[target], next[idx]];
-    setPhotos(next);
-    syncPreview(next);
+  function navigate(dir: -1 | 1) {
+    const next = Math.max(0, Math.min(photos.length - 1, activeIdx + dir));
+    preview?.update({ activePhotoIdx: next });
   }
 
   /* ── drag-and-drop handlers ────────────────────────────────────── */
@@ -363,9 +269,9 @@ export default function PhotoUpload({
     }
   }
 
-  const activeIndex   = photos.findIndex((p) => p.id === activeId);
-  const hasBlocking   = photos.some((p) => isBlocking(qualities[p.id]?.status ?? "excellent"));
-  const qualityReady  = Object.keys(qualities).length > 0;
+  const hasBlocking  = photos.some((p) => isBlocking(qualities[p.id]?.status ?? "excellent"));
+  const qualityReady = Object.keys(qualities).length > 0;
+  const activeQuality = active ? (qualities[active.id] ?? null) : null;
 
   return (
     <div
@@ -378,41 +284,23 @@ export default function PhotoUpload({
     >
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-xl text-stone-800">Add your photos</h2>
+        <h2 className="font-serif text-xl text-stone-800">Your prints</h2>
         <span className={`text-xs ${photos.length >= max ? "font-semibold text-rose-500" : "text-stone-400"}`}>
           {photos.length} / {max}
         </span>
       </div>
 
-      {/* Upload zone */}
-      <div className="mt-3">
+      {/* Upload zone — full when empty, compact bar when photos added */}
+      <div className={`mt-3 transition-colors ${isDragOver && photos.length > 0 ? "rounded-xl bg-rose-50 ring-2 ring-rose-300 p-2" : ""}`}>
         {photos.length === 0 ? (
           <UploadZone compact={false} isDragOver={isDragOver} onFiles={processFiles} />
         ) : (
-          <div className={`rounded-xl p-2 transition-colors ${isDragOver ? "bg-rose-50 ring-2 ring-rose-300" : ""}`}>
-            <div className="flex flex-wrap items-start gap-3 pb-6">
-              {photos.map((photo, i) => (
-                <TinyThumb
-                  key={photo.id}
-                  photo={photo}
-                  index={i + 1}
-                  active={photo.id === activeId}
-                  quality={qualities[photo.id] ?? null}
-                  onSelect={() => setActiveId(photo.id)}
-                  onMoveLeft={() => movePhoto(photo.id, -1)}
-                  onMoveRight={() => movePhoto(photo.id, 1)}
-                  canMoveLeft={i > 0}
-                  canMoveRight={i < photos.length - 1}
-                />
-              ))}
-              {photos.length < max && (
-                <div className="pt-0.5">
-                  <UploadZone compact isDragOver={false} onFiles={processFiles} />
-                </div>
-              )}
-            </div>
+          <div className="flex items-center gap-3">
+            {photos.length < max && (
+              <UploadZone compact isDragOver={false} onFiles={processFiles} />
+            )}
             {isDragOver && (
-              <p className="mt-1 text-center text-xs text-rose-500">Drop photos to add them</p>
+              <p className="text-xs text-rose-500">Drop to add more photos</p>
             )}
           </div>
         )}
@@ -428,36 +316,57 @@ export default function PhotoUpload({
         </p>
       )}
 
-      {/* Per-photo quality panel */}
-      {qualityReady && photos.length > 0 && (
-        <div className="mt-4 space-y-2">
-          {photos.map((photo, i) => (
-            <QualityRow
-              key={photo.id}
-              photo={photo}
-              index={i + 1}
-              quality={qualities[photo.id] ?? null}
-              size={size}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Photo editor — opens on select */}
+      {/* Photo editor — always open when photos present */}
       {active && (
         <div className="mt-5 border-t border-stone-100 pt-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-serif text-lg text-stone-800">
-              Adjust photo {activeIndex + 1}
+          {/* Editor header with navigation */}
+          <div className="mb-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              disabled={activeIdx === 0}
+              title="Previous photo"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-rose-300 hover:text-rose-500 disabled:opacity-30"
+            >
+              ‹
+            </button>
+            <h3 className="flex-1 font-serif text-lg text-stone-800">
+              Adjust photo {activeIdx + 1}
+              {photos.length > 1 && (
+                <span className="ml-1 font-sans text-sm font-normal text-stone-400">
+                  of {photos.length}
+                </span>
+              )}
             </h3>
             <button
               type="button"
+              onClick={() => navigate(1)}
+              disabled={activeIdx === photos.length - 1}
+              title="Next photo"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition-colors hover:border-rose-300 hover:text-rose-500 disabled:opacity-30"
+            >
+              ›
+            </button>
+            <button
+              type="button"
               onClick={removeActive}
-              className="text-xs text-stone-400 transition-colors hover:text-rose-500"
+              className="ml-2 text-xs text-stone-400 transition-colors hover:text-rose-500"
             >
               Remove
             </button>
           </div>
+
+          {/* Quality badge for active photo */}
+          {activeQuality && (
+            <div className="mb-3">
+              <QualityRow
+                photo={active}
+                index={activeIdx + 1}
+                quality={activeQuality}
+                size={size}
+              />
+            </div>
+          )}
 
           <PhotoEditor
             key={active.id}
@@ -477,6 +386,26 @@ export default function PhotoUpload({
             activeFrameVariant={activeFrameVariant}
             onFrameVariantChange={onFrameVariantChange}
           />
+        </div>
+      )}
+
+      {/* Blocking quality summary */}
+      {qualityReady && hasBlocking && photos.length > 1 && (
+        <div className="mt-4 space-y-2">
+          {photos.map((photo, i) => {
+            const q = qualities[photo.id] ?? null;
+            if (!q || !isBlocking(q.status)) return null;
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => preview?.update({ activePhotoIdx: i })}
+                className="w-full text-left"
+              >
+                <QualityRow photo={photo} index={i + 1} quality={q} size={size} />
+              </button>
+            );
+          })}
         </div>
       )}
 

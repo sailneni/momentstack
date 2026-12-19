@@ -29,6 +29,7 @@ type PreviewState = {
   size: Size | null;
   step: number;
   calPreview: CalPreviewState | null;
+  activePhotoIdx: number;
 };
 
 type PreviewCtx = PreviewState & {
@@ -45,6 +46,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
     size: null,
     step: 0,
     calPreview: null,
+    activePhotoIdx: 0,
   });
 
   function update(patch: Partial<PreviewState>) {

@@ -266,25 +266,25 @@ function QuantityContent({
   onChange: (n: number) => void;
   onContinue: () => void;
 }) {
-  const clamp = (n: number) => Math.max(1, Math.min(50, n));
+  const clamp = (n: number) => Math.max(5, Math.min(50, n));
   return (
     <div>
-      <p className="mb-3 text-sm text-stone-500">Choose 1 – 50 prints.</p>
+      <p className="mb-3 text-sm text-stone-500">Choose 5 – 50 prints.</p>
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => onChange(clamp(pack - 1))}
-          disabled={pack <= 1}
+          disabled={pack <= 5}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-lg text-stone-600 transition-colors hover:border-rose-300 hover:text-rose-500 disabled:opacity-30"
         >
           −
         </button>
         <input
           type="number"
-          min={1}
+          min={5}
           max={50}
           value={pack}
-          onChange={(e) => onChange(clamp(parseInt(e.target.value, 10) || 1))}
+          onChange={(e) => onChange(clamp(parseInt(e.target.value, 10) || 5))}
           className="w-16 rounded-xl border border-stone-200 bg-white py-2 text-center text-lg font-medium text-stone-800 focus:border-rose-400 focus:outline-none"
         />
         <button

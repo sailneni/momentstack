@@ -12,6 +12,7 @@ function ConfirmationContent() {
 
   const interacEmail = process.env.NEXT_PUBLIC_INTERAC_EMAIL ?? "info.momentstack@gmail.com";
   const businessName = process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "Moment Stack";
+  const instagram    = process.env.NEXT_PUBLIC_INSTAGRAM      ?? "@momentstack";
 
   return (
     <div className="mx-auto w-full max-w-lg px-6 py-16 text-center">
@@ -62,11 +63,41 @@ function ConfirmationContent() {
         </p>
       </div>
 
-      {/* Files note */}
-      <div className="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-6 py-4 text-left">
-        <p className="text-sm font-semibold text-emerald-900">Your print files are ready</p>
-        <p className="mt-1 text-xs text-emerald-700">
-          Your print-ready PDF was automatically saved when you placed your order. We&apos;ll start printing once your payment is confirmed — no further action needed.
+      {/* Important: send payment screenshot */}
+      <div className="mt-4 rounded-2xl border-2 border-rose-300 bg-rose-50 px-6 py-4 text-left">
+        <div className="flex items-center gap-2">
+          <span className="text-lg">📸</span>
+          <p className="text-sm font-bold text-rose-800 uppercase tracking-wide">Important — Action required</p>
+        </div>
+        <p className="mt-2 text-sm text-rose-700">
+          After sending your Interac e-Transfer, please send us a <strong>screenshot of your payment confirmation</strong> so we can verify it quickly.
+        </p>
+        <div className="mt-3 space-y-2 text-sm">
+          <a
+            href={`https://instagram.com/${instagram.replace("@", "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white px-4 py-2.5 transition-colors hover:border-rose-300"
+          >
+            <span className="text-xl">📷</span>
+            <span>
+              <span className="block font-semibold text-stone-800">Instagram DM</span>
+              <span className="text-xs text-stone-500">{instagram}</span>
+            </span>
+          </a>
+          <a
+            href={`mailto:${interacEmail}?subject=Payment screenshot — Order ${orderId}`}
+            className="flex items-center gap-3 rounded-xl border border-rose-200 bg-white px-4 py-2.5 transition-colors hover:border-rose-300"
+          >
+            <span className="text-xl">✉️</span>
+            <span>
+              <span className="block font-semibold text-stone-800">Email</span>
+              <span className="text-xs text-stone-500">{interacEmail}</span>
+            </span>
+          </a>
+        </div>
+        <p className="mt-3 text-xs text-rose-600">
+          Include your order number <strong>{orderId}</strong> in your message. We&apos;ll confirm and start printing once payment is verified.
         </p>
       </div>
 

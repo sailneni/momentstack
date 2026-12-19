@@ -1,11 +1,14 @@
 import Link from "next/link";
+import Image from "next/image";
 
 function PolaroidCollage() {
   return (
     <div className="relative h-96 w-full select-none" aria-hidden="true">
       {/* Back-left card */}
       <div className="absolute left-4 top-6 -rotate-12 w-40 bg-white p-2.5 pb-9 shadow-xl ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-rose-200 to-pink-100" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/bestfriends/400/400" alt="Best friends" fill className="object-cover" />
+        </div>
         <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
           Best friends
         </p>
@@ -13,7 +16,9 @@ function PolaroidCollage() {
 
       {/* Back-right card */}
       <div className="absolute right-10 top-10 rotate-8 w-36 bg-white p-2 pb-8 shadow-lg ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-sky-100 to-blue-200" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/summertrip/400/400" alt="Summer trip" fill className="object-cover" />
+        </div>
         <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
           Summer trip
         </p>
@@ -21,7 +26,9 @@ function PolaroidCollage() {
 
       {/* Middle card */}
       <div className="absolute left-24 top-20 -rotate-3 w-44 bg-white p-3 pb-10 shadow-2xl ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-amber-100 to-rose-100" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/goldenhour/400/400" alt="Golden hour" fill className="object-cover" />
+        </div>
         <p className="mt-2 text-center font-serif text-[10px] italic text-stone-500">
           Golden hour
         </p>
@@ -29,7 +36,9 @@ function PolaroidCollage() {
 
       {/* Front-right card */}
       <div className="absolute bottom-6 right-4 rotate-6 w-36 bg-white p-2 pb-8 shadow-xl ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-emerald-100 to-teal-200" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/greenvibes/400/400" alt="Green vibes" fill className="object-cover" />
+        </div>
         <p className="mt-2 text-center font-serif text-[9px] italic text-stone-400">
           Green vibes
         </p>
@@ -37,7 +46,9 @@ function PolaroidCollage() {
 
       {/* Front-left card */}
       <div className="absolute bottom-10 left-8 rotate-3 w-32 bg-white p-2 pb-8 shadow-lg ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-violet-100 to-purple-100" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/purplehaze/400/400" alt="Purple haze" fill className="object-cover" />
+        </div>
         <p className="mt-1.5 text-center font-serif text-[9px] italic text-stone-400">
           Purple haze
         </p>

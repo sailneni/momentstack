@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import ProductCard from "@/components/ProductCard";
@@ -45,9 +46,17 @@ function PolaroidShowcaseCard({ t, index }: { t: Template; index: number }) {
       >
         {/* Photo area — square, inset like a real polaroid */}
         <div
-          className={`mx-[9%] mt-[9%] ${t.previewAccent}`}
+          className="mx-[9%] mt-[9%] relative overflow-hidden"
           style={{ aspectRatio: "1 / 1" }}
-        />
+        >
+          <Image
+            src={`https://picsum.photos/seed/${t.id}/300/300`}
+            alt={t.name}
+            fill
+            className="object-cover"
+            sizes="150px"
+          />
+        </div>
         {/* White bottom strip with name */}
         <figcaption className="px-3 pb-3.5 pt-2.5 text-center">
           <span className="block text-[11px] font-medium tracking-wide text-stone-500 transition-colors group-hover:text-rose-400">

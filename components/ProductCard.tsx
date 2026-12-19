@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Product } from "@/data/products";
 
 function PolaroidMockup() {
@@ -6,19 +7,25 @@ function PolaroidMockup() {
     <div className="relative flex h-52 w-full items-center justify-center overflow-hidden rounded-t-2xl bg-gradient-to-br from-rose-50 to-amber-50 px-6 py-4">
       {/* Back polaroid */}
       <div className="absolute left-8 top-5 -rotate-[14deg] w-28 bg-white p-2 pb-7 shadow-lg ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-rose-200 to-pink-200" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/kidsmemory/400/400" alt="Kids memory" fill className="object-cover" />
+        </div>
         <div className="mx-auto mt-1.5 h-1.5 w-14 rounded-full bg-stone-200" />
       </div>
       {/* Front polaroid */}
       <div className="relative z-10 w-32 rotate-[4deg] bg-white p-2 pb-8 shadow-2xl ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-amber-100 to-rose-100" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/familyphoto/400/400" alt="Family photo" fill className="object-cover" />
+        </div>
         <p className="mt-1.5 text-center font-serif text-[9px] italic text-stone-400">
           Summer 2026
         </p>
       </div>
       {/* Back-right polaroid */}
       <div className="absolute right-6 top-8 rotate-[11deg] w-24 bg-white p-1.5 pb-6 shadow-md ring-1 ring-stone-100">
-        <div className="aspect-square bg-gradient-to-br from-sky-100 to-blue-100" />
+        <div className="relative aspect-square overflow-hidden">
+          <Image src="https://picsum.photos/seed/friendsday/400/400" alt="Friends day" fill className="object-cover" />
+        </div>
         <div className="mx-auto mt-1 h-1 w-10 rounded-full bg-stone-200" />
       </div>
     </div>
@@ -38,7 +45,9 @@ function CalendarMockup() {
           <div className="h-3 w-3 rounded-full border-2 border-stone-300 bg-white" />
         </div>
         {/* Photo */}
-        <div className="h-16 bg-gradient-to-br from-sky-200 to-teal-200" />
+        <div className="relative h-16 overflow-hidden">
+          <Image src="https://picsum.photos/seed/calendarphoto/400/200" alt="Calendar photo" fill className="object-cover" />
+        </div>
         {/* Month */}
         <div className="p-2.5 pb-3">
           <p className="text-center text-[8px] font-semibold uppercase tracking-widest text-stone-500">

@@ -291,11 +291,11 @@ export default function PrintFrame({
         )}
 
         <div
-          className={`flex min-h-0 flex-1 flex-col ${isTravel ? "relative" : ""}`}
+          className="flex min-h-0 flex-1 flex-col"
           style={{ padding }}
         >
           {/* Caption at top */}
-          {!isTravel && design.captionPosition === "top" && (
+          {design.captionPosition === "top" && (
             <span
               className={`block h-[16cqw] shrink-0 overflow-hidden whitespace-nowrap text-center leading-[16cqw] ${capClass}`}
               style={{ fontSize: capSizePx, color: capColor }}
@@ -305,12 +305,14 @@ export default function PrintFrame({
           )}
 
           {isTravel ? (
-            <TravelStamp>
-              <div className={`relative min-h-0 flex-1 h-full overflow-hidden bg-stone-200 ${photoClass}`}
-                style={{ imageRendering: "auto", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}>
-                {children}
-              </div>
-            </TravelStamp>
+            <div className="relative min-h-0 flex-1">
+              <TravelStamp>
+                <div className={`relative min-h-0 flex-1 h-full overflow-hidden bg-stone-200 ${photoClass}`}
+                  style={{ imageRendering: "auto", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}>
+                  {children}
+                </div>
+              </TravelStamp>
+            </div>
           ) : (
             <div className={`relative min-h-0 flex-1 overflow-hidden bg-stone-200 ${photoClass}`}
               style={{ imageRendering: "auto", WebkitBackfaceVisibility: "hidden", backfaceVisibility: "hidden" }}>
@@ -319,7 +321,7 @@ export default function PrintFrame({
           )}
 
           {/* Caption at bottom (default) */}
-          {!isTravel && design.captionPosition !== "top" && (
+          {design.captionPosition !== "top" && (
             <span
               className={`block h-[16cqw] shrink-0 overflow-hidden whitespace-nowrap text-center leading-[16cqw] ${capClass}`}
               style={{ fontSize: capSizePx, color: capColor }}
