@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { insertOrder, getAllOrders } from "@/lib/db";
+import { insertOrder, getAllOrders, getSetting } from "@/lib/db";
 import { sendOrderConfirmation, sendAdminOrderNotification } from "@/lib/email";
 import crypto from "crypto";
 
@@ -32,6 +32,15 @@ export async function POST(req: NextRequest) {
       postalCode?: string;
       method: string;
       cost: number;
+      estimated_delivery?: string;
+      postage_type?: string;
+      package?: {
+        weight_g: number;
+        length_cm: number;
+        width_cm: number;
+        height_cm: number;
+        type: string;
+      };
     };
     items: Array<{
       productSlug: string;
@@ -85,13 +94,40 @@ export async function POST(req: NextRequest) {
   const firstName = nameParts[0] ?? "";
   const lastName  = nameParts.slice(1).join(" ") || "";
 
+  // Load business origin from DB (editable in admin), fallback to env vars
+  const [originAddress, originCity, originProvince, originPostal, originCountry] =
+    await Promise.all([
+      getSetting("business_address").catch(() => null),
+      getSetting("business_city").catch(() => null),
+      getSetting("business_province").catch(() => null),
+      getSetting("business_postal_code").catch(() => null),
+      getSetting("business_country").catch(() => null),
+    ]);
+
+  const shippingOrigin = {
+    address:    originAddress    ?? process.env.BUSINESS_ADDRESS_LINE1 ?? "",
+    city:       originCity       ?? process.env.BUSINESS_CITY          ?? "",
+    province:   originProvince   ?? process.env.BUSINESS_PROVINCE      ?? "",
+    postalCode: originPostal     ?? process.env.BUSINESS_POSTAL_CODE   ?? "",
+    country:    originCountry    ?? process.env.BUSINESS_COUNTRY       ?? "CA",
+  };
+
   try {
     await insertOrder({
       id:         orderId,
       created_at: new Date().toISOString(),
       status:     "awaiting_payment",
       customer:   { firstName, lastName, email: body.customer.email, phone: body.customer.phone },
-      shipping:   { address: addressLine, city, province, postalCode },
+      shipping: {
+        address:            addressLine,
+        city,
+        province,
+        postalCode,
+        estimated_delivery: body.shipping.estimated_delivery,
+        postage_type:       body.shipping.postage_type,
+        origin:             shippingOrigin,
+        package:            body.shipping.package,
+      },
       items:      body.items,
       pricing: {
         subtotal:  body.subtotal,

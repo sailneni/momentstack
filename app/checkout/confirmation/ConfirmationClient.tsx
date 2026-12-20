@@ -112,8 +112,8 @@ function ConfirmationContent() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Link href="/shop" className="rounded-full border border-stone-200 bg-white px-6 py-3 text-sm font-medium text-stone-700 transition-colors hover:border-stone-300 hover:text-stone-900">Continue shopping</Link>
-        <Link href="/shop" className="rounded-full bg-rose-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-600">Create another order</Link>
+        <Link href={`/orders/${orderId}`} className="rounded-full border border-stone-200 bg-white px-6 py-3 text-sm font-medium text-stone-700 transition-colors hover:border-stone-300 hover:text-stone-900">Track your order</Link>
+        <Link href="/shop" className="rounded-full bg-rose-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-600">Continue shopping</Link>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 type Section = "pricing" | "shipping" | "payment";
 
@@ -132,66 +132,195 @@ function PricingSection() {
   );
 }
 
+type BusinessAddress = {
+  business_name: string;
+  business_address: string;
+  business_city: string;
+  business_province: string;
+  business_postal_code: string;
+  business_country: string;
+};
+
 function ShippingSection() {
+  const [addr, setAddr] = useState<BusinessAddress>({
+    business_name: "",
+    business_address: "",
+    business_city: "",
+    business_province: "",
+    business_postal_code: "",
+    business_country: "CA",
+  });
+  const [loading, setLoading]   = useState(true);
+  const [saving, setSaving]     = useState(false);
+  const [saveMsg, setSaveMsg]   = useState("");
+  const [saveMsgOk, setSaveMsgOk] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/admin/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.settings) {
+          setAddr((prev) => ({ ...prev, ...data.settings }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleSave() {
+    setSaving(true);
+    setSaveMsg("");
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(addr),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Save failed.");
+      }
+      setSaveMsgOk(true);
+      setSaveMsg("Saved. Future shipping quotes and order records will use this address.");
+    } catch (err) {
+      setSaveMsgOk(false);
+      setSaveMsg(err instanceof Error ? err.message : "Save failed.");
+    } finally {
+      setSaving(false);
+      setTimeout(() => setSaveMsg(""), 6000);
+    }
+  }
+
+  const PROVINCES = [
+    "AB","BC","MB","NB","NL","NS","NT","NU","ON","PE","QC","SK","YT",
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Business shipping origin */}
       <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-4">
-        <h3 className="font-medium text-stone-800">Shipping methods (Canada only)</h3>
-        <p className="text-sm text-stone-500">
-          Shipping methods are configured in{" "}
-          <code className="font-mono text-xs">app/checkout/page.tsx</code> → SHIPPING_METHODS.
-          Phase 5 will move these to the database for live admin configuration.
-        </p>
+        <div>
+          <h3 className="font-medium text-stone-800">Business shipping origin</h3>
+          <p className="mt-1 text-sm text-stone-500">
+            This address is recorded on every order as the shipping origin. It is also the address your Chit Chats shipping account must be configured with. Changes here take effect on future orders.
+          </p>
+        </div>
 
-        <div className="divide-y divide-stone-100">
-          {[
-            {
-              label: "Canada Post Regular Parcel",
-              time: "5–8 business days",
-              price: "CAD $7.99",
-              free: "Free on orders CAD $50+",
-            },
-            {
-              label: "Canada Post Xpresspost",
-              time: "2–3 business days",
-              price: "CAD $14.99",
-            },
-          ].map((m) => (
-            <div key={m.label} className="py-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-stone-800 text-sm">{m.label}</p>
-                  <p className="text-xs text-stone-500">{m.time}</p>
-                  {m.free && <p className="text-xs text-emerald-600">{m.free}</p>}
-                </div>
-                <span className="font-medium text-stone-800 text-sm">{m.price}</span>
+        <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <strong>Important:</strong> The shipping carrier uses the origin address configured in your Chit Chats account (Settings → Business profile). Keep this address in sync with that configuration so your stored records match the actual shipping origin.
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-stone-400">Loading…</p>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-500">Business name</label>
+                <input
+                  type="text"
+                  value={addr.business_name}
+                  onChange={(e) => setAddr((s) => ({ ...s, business_name: e.target.value }))}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-500">Country</label>
+                <input
+                  type="text"
+                  value={addr.business_country}
+                  onChange={(e) => setAddr((s) => ({ ...s, business_country: e.target.value }))}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                />
               </div>
             </div>
-          ))}
-        </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-stone-500">Street address</label>
+              <input
+                type="text"
+                value={addr.business_address}
+                onChange={(e) => setAddr((s) => ({ ...s, business_address: e.target.value }))}
+                placeholder="123 Main Street"
+                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-500">City</label>
+                <input
+                  type="text"
+                  value={addr.business_city}
+                  onChange={(e) => setAddr((s) => ({ ...s, business_city: e.target.value }))}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-500">Province</label>
+                <select
+                  value={addr.business_province}
+                  onChange={(e) => setAddr((s) => ({ ...s, business_province: e.target.value }))}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                >
+                  {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-stone-500">Postal code</label>
+                <input
+                  type="text"
+                  value={addr.business_postal_code}
+                  onChange={(e) => setAddr((s) => ({ ...s, business_postal_code: e.target.value.toUpperCase() }))}
+                  placeholder="M1G 3R6"
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="rounded-full bg-stone-800 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save business address"}
+            </button>
+
+            {saveMsg && (
+              <p className={`text-sm ${saveMsgOk ? "text-emerald-600" : "text-rose-600"}`}>{saveMsg}</p>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5">
-        <h3 className="mb-3 font-medium text-stone-800">Business address</h3>
-        <p className="text-sm text-stone-500 mb-3">
-          Used for return address on packages. Set in environment variables:
+      {/* Chit Chats integration */}
+      <div className="rounded-2xl border border-stone-200 bg-white px-6 py-5 space-y-4">
+        <h3 className="font-medium text-stone-800">Shipping integration (Chit Chats)</h3>
+        <p className="text-sm text-stone-500">
+          Shipping rates are retrieved live from your Chit Chats account. Configure these in{" "}
+          <code className="font-mono text-xs">.env.local</code>:
         </p>
-        <div className="space-y-2 text-sm">
-          {["BUSINESS_NAME", "BUSINESS_ADDRESS_LINE1", "BUSINESS_CITY", "BUSINESS_PROVINCE", "BUSINESS_POSTAL_CODE"].map((v) => (
-            <div key={v} className="flex items-center gap-2 text-stone-500">
-              <EnvNote varName={v} />
-              <span>→ set in .env.local</span>
+        <div className="space-y-2">
+          {[
+            { varName: "CHITCHATS_CLIENT_ID", hint: "Your Chit Chats client ID (from Settings → Developer)" },
+            { varName: "CHITCHATS_API_TOKEN", hint: "API access token (from Settings → Developer → API Access Tokens)" },
+          ].map(({ varName, hint }) => (
+            <div key={varName} className="rounded-xl bg-stone-50 p-3">
+              <code className="font-mono text-xs text-stone-700">{varName}=your_value_here</code>
+              <p className="mt-1 text-xs text-stone-400">{hint}</p>
             </div>
           ))}
         </div>
+        <p className="text-xs text-stone-400">
+          After adding credentials, restart the dev server. Rates will be fetched live at checkout using the origin address configured in your Chit Chats account.
+        </p>
       </div>
     </div>
   );
 }
 
 function PaymentSection() {
-  const interacEmail   = process.env.NEXT_PUBLIC_INTERAC_EMAIL   ?? "(not set)";
-  const businessName   = process.env.NEXT_PUBLIC_BUSINESS_NAME   ?? "(not set)";
+  const interacEmail = process.env.NEXT_PUBLIC_INTERAC_EMAIL ?? "(not set)";
+  const businessName = process.env.NEXT_PUBLIC_BUSINESS_NAME ?? "(not set)";
 
   return (
     <div className="space-y-6">
@@ -205,7 +334,6 @@ function PaymentSection() {
           Customers are shown your Interac e-Transfer details at checkout. They send the payment to your bank, then click &quot;I&apos;ve sent the payment.&quot; You manually confirm receipt in the order detail view.
         </p>
 
-        {/* Current config */}
         <div className="rounded-xl bg-stone-50 p-4 space-y-3">
           <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">Currently configured</p>
           <div className="space-y-2 text-sm">
@@ -220,7 +348,6 @@ function PaymentSection() {
           </div>
         </div>
 
-        {/* Env var instructions */}
         <div>
           <p className="mb-3 text-sm font-medium text-stone-700">Set these in <code className="font-mono text-xs">.env.local</code>:</p>
           <div className="space-y-2">
@@ -318,14 +445,14 @@ export default function SettingsPage() {
       </div>
 
       <div className="mb-6 flex gap-2">
-        <SectionTab id="pricing" label="Pricing" active={section === "pricing"} onClick={() => setSection("pricing")} />
+        <SectionTab id="pricing"  label="Pricing"  active={section === "pricing"}  onClick={() => setSection("pricing")}  />
         <SectionTab id="shipping" label="Shipping" active={section === "shipping"} onClick={() => setSection("shipping")} />
-        <SectionTab id="payment" label="Payment" active={section === "payment"} onClick={() => setSection("payment")} />
+        <SectionTab id="payment"  label="Payment"  active={section === "payment"}  onClick={() => setSection("payment")}  />
       </div>
 
-      {section === "pricing" && <PricingSection />}
+      {section === "pricing"  && <PricingSection />}
       {section === "shipping" && <ShippingSection />}
-      {section === "payment" && <PaymentSection />}
+      {section === "payment"  && <PaymentSection />}
     </div>
   );
 }

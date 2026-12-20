@@ -46,13 +46,15 @@ export async function GET(_req: NextRequest, { params }: { params: Params }) {
   if (!order) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
-  // Return only safe fields (no internal admin data)
+  // Return only safe fields (no internal shipping provider details)
   return NextResponse.json({
-    id:           order.id,
-    status:       order.status,
-    created_at:   order.created_at,
-    total:        order.pricing?.total,
-    currency:     order.currency,
-    payment_method: order.payment_method,
+    id:                 order.id,
+    status:             order.status,
+    created_at:         order.created_at,
+    total:              order.pricing?.total,
+    currency:           order.currency,
+    payment_method:     order.payment_method,
+    estimated_delivery: order.shipping?.estimated_delivery ?? null,
+    tracking_number:    order.tracking_number ?? null,
   });
 }

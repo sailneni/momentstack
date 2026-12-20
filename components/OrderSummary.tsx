@@ -70,12 +70,32 @@ export default function OrderSummary({
 
   if (!product || !format) return null;
 
+  // Templates with significantly higher ink consumption (dark/full-bleed designs)
+  const DARK_INK_SURCHARGE: Record<string, number> = {
+    "mini-film": 3,    // Film Diary — full dark body
+    "mini-music": 3,   // Music Moment — full dark body
+    "std-story": 3,    // Full Story — full-bleed photo
+    "std-cover": 3,    // Cover Shot — dark gradient overlay
+    "a4-modern": 4,    // Modern Aesthetic — dark photo overlay
+    "a4-collage": 4,   // Photo Collage — 7-photo full-bleed
+    "a4-creative": 6,  // Colorful/Creative — dark slate background
+  };
+
   const totalUnits = productSlug === "mini-calendar" ? product.minUnits : quantity;
   const unitLabel = productSlug === "mini-calendar" ? "months" : "prints";
-  const subtotal = totalUnits * product.pricePerUnit;
-  const ringBoundSurcharge = formatId === "ring-bound" ? 1.5 : 0;
-  const coverSurcharge = hasCoverPhoto ? product.pricePerUnit : 0;
-  const total = subtotal + ringBoundSurcharge + coverSurcharge;
+  // Use flat size-based price when available, otherwise fall back to per-unit calculation
+  const subtotal = product.sizePrices?.[sizeId] ?? totalUnits * product.pricePerUnit;
+  // Ring-bound: $5.00 for calendars (2 rings + assembly), $3.00 for polaroid (1 ring + punch)
+  const ringBoundSurcharge = formatId === "ring-bound"
+    ? (productSlug === "mini-calendar" ? 5.00 : 3.00)
+    : 0;
+  // Cover photo price per size (or pricePerUnit as fallback)
+  const coverSurcharge = hasCoverPhoto
+    ? (product.sizeCoverPrices?.[sizeId] ?? product.pricePerUnit)
+    : 0;
+  // Dark/high-ink template surcharge
+  const darkInkSurcharge = DARK_INK_SURCHARGE[templateId] ?? 0;
+  const total = subtotal + ringBoundSurcharge + coverSurcharge + darkInkSurcharge;
 
   const isReady = photosReady >= totalUnits || productSlug === "mini-calendar";
   const missing = Math.max(0, totalUnits - photosReady);
@@ -106,7 +126,7 @@ export default function OrderSummary({
       quantity: totalUnits,
       pricePerUnit: product!.pricePerUnit,
       subtotal,
-      surcharge: ringBoundSurcharge + coverSurcharge,
+      surcharge: ringBoundSurcharge + coverSurcharge + darkInkSurcharge,
       total,
       currency: product!.currency,
       photosCount: photosReady,
@@ -143,7 +163,7 @@ export default function OrderSummary({
         <LineItem label="Quantity" value={`${totalUnits} ${unitLabel}`} />
         {ringBoundSurcharge > 0 && (
           <LineItem
-            label="Ring-bound surcharge"
+            label="Ring-bound"
             value={`${product.currency} $${ringBoundSurcharge.toFixed(2)}`}
           />
         )}
@@ -160,7 +180,7 @@ export default function OrderSummary({
               {product.currency} ${total.toFixed(2)}
             </span>
             <p className="mt-0.5 text-xs text-stone-400">
-              ${product.pricePerUnit.toFixed(2)} × {totalUnits} {unitLabel}
+              {totalUnits} {unitLabel}
               {ringBoundSurcharge > 0 ? " + ring" : ""}
               {coverSurcharge > 0 ? " + cover" : ""}
             </p>

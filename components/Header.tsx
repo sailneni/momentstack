@@ -58,6 +58,9 @@ export default function Header() {
           <Link href="/#how-it-works" className="transition-colors hover:text-rose-500">
             How it works
           </Link>
+          <Link href="/orders" className="transition-colors hover:text-rose-500">
+            Orders
+          </Link>
 
           {/* Auth state */}
           {user ? (
@@ -82,6 +85,13 @@ export default function Header() {
                     </p>
                     <p className="truncate text-[11px] text-stone-400">{user.email}</p>
                   </div>
+                  <Link
+                    href="/orders"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center px-4 py-2.5 text-sm text-stone-600 transition-colors hover:bg-stone-50 hover:text-rose-500"
+                  >
+                    My Orders
+                  </Link>
                   <button
                     type="button"
                     onClick={handleLogout}

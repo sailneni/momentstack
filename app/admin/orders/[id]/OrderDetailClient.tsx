@@ -140,6 +140,8 @@ export default function OrderDetailClient({ order: initialOrder }: { order: DbOr
   const [notes, setNotes]               = useState(initialOrder.notes ?? "");
   const [saving, setSaving]             = useState(false);
   const [saveMsg, setSaveMsg]           = useState("");
+  const [creatingShipment, setCreatingShipment] = useState(false);
+  const [shipmentMsg, setShipmentMsg]           = useState("");
 
   async function patch(body: object, successMsg = "Saved.") {
     setSaving(true);
@@ -164,6 +166,26 @@ export default function OrderDetailClient({ order: initialOrder }: { order: DbOr
     } finally {
       setSaving(false);
       setTimeout(() => setSaveMsg(""), 4000);
+    }
+  }
+
+  async function createShipment() {
+    if (!confirm("This will purchase a shipping label and mark the order as shipped. Continue?")) return;
+    setCreatingShipment(true);
+    setShipmentMsg("");
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/shipment`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to create shipment.");
+      setShipmentMsg(`Shipment created. Tracking: ${data.tracking_number ?? "pending"}`);
+      router.refresh();
+      const updated = await fetch(`/api/admin/orders/${order.id}`).then((r) => r.json()).catch(() => null);
+      if (updated?.order) { setOrder(updated.order); setStatus(updated.order.status); setTracking(updated.order.tracking_number ?? ""); }
+    } catch (err) {
+      setShipmentMsg(err instanceof Error ? err.message : "Failed to create shipment.");
+    } finally {
+      setCreatingShipment(false);
+      setTimeout(() => setShipmentMsg(""), 8000);
     }
   }
 
@@ -266,9 +288,42 @@ export default function OrderDetailClient({ order: initialOrder }: { order: DbOr
           {/* Shipping */}
           <div className="rounded-2xl border border-stone-200 bg-white px-5 py-4">
             <h2 className="mb-3 font-medium text-stone-800">Shipping</h2>
-            <InfoRow label="Method" value={order.shipping_method ?? ""} />
-            <InfoRow label="Address" value={shippingAddr} />
+            {order.shipping?.origin && (
+              <InfoRow
+                label="Origin"
+                value={[
+                  order.shipping.origin.address,
+                  `${order.shipping.origin.city}, ${order.shipping.origin.province}`,
+                  order.shipping.origin.postalCode,
+                  order.shipping.origin.country,
+                ].filter(Boolean).join(", ")}
+              />
+            )}
+            <InfoRow label="Destination" value={shippingAddr} />
+            {order.shipping?.package && (
+              <InfoRow
+                label="Package"
+                value={`${order.shipping.package.weight_g}g · ${order.shipping.package.length_cm}×${order.shipping.package.width_cm}×${order.shipping.package.height_cm} cm (${order.shipping.package.type})`}
+              />
+            )}
+            {order.shipping?.estimated_delivery && (
+              <InfoRow label="Est. delivery" value={order.shipping.estimated_delivery} />
+            )}
+            <InfoRow label="Quoted cost" value={order.pricing?.shipping ? `CAD $${order.pricing.shipping.toFixed(2)}` : "—"} />
+            {order.shipping_actual_cost != null && (
+              <InfoRow label="Actual cost" value={`CAD $${Number(order.shipping_actual_cost).toFixed(2)}`} />
+            )}
+            {order.shipping_provider_ref && (
+              <InfoRow label="Shipment ref" value={order.shipping_provider_ref} />
+            )}
             {order.tracking_number && <InfoRow label="Tracking #" value={order.tracking_number} />}
+            {order.shipping_label_url && (
+              <div className="flex gap-3 py-1.5 text-sm">
+                <span className="w-36 flex-shrink-0 text-stone-400">Shipping label</span>
+                <a href={order.shipping_label_url} target="_blank" rel="noopener noreferrer"
+                  className="text-rose-500 underline hover:text-rose-700">Download label</a>
+              </div>
+            )}
           </div>
 
           {/* Payment details */}
@@ -325,6 +380,46 @@ export default function OrderDetailClient({ order: initialOrder }: { order: DbOr
             </button>
             {saveMsg && !isPending && (
               <p className={`text-center text-sm ${saveMsg === "Saved." || saveMsg.includes("confirmed") || saveMsg.includes("rejected") ? "text-emerald-600" : "text-rose-600"}`}>{saveMsg}</p>
+            )}
+          </div>
+
+          {/* Create shipment */}
+          <div className="rounded-2xl border border-stone-200 bg-white px-5 py-4 space-y-3">
+            <h2 className="font-medium text-stone-800">Shipment</h2>
+            {order.shipping_provider_ref ? (
+              <div className="space-y-1 text-sm text-stone-600">
+                <p className="text-xs text-emerald-600 font-medium">✓ Label purchased</p>
+                {order.tracking_number && <p>Tracking: <span className="font-mono">{order.tracking_number}</span></p>}
+                {order.shipping_actual_cost != null && <p>Cost: CAD ${Number(order.shipping_actual_cost).toFixed(2)}</p>}
+                {order.shipping_label_url && (
+                  <a href={order.shipping_label_url} target="_blank" rel="noopener noreferrer"
+                    className="inline-block mt-1 rounded-full bg-stone-800 px-4 py-1.5 text-xs font-medium text-white hover:bg-rose-500 transition-colors">
+                    Download label
+                  </a>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-stone-500">
+                  Purchases a shipping label and marks the order as shipped.
+                  {order.shipping?.postage_type
+                    ? " Uses the rate selected at checkout."
+                    : " Will re-fetch the best available rate."}
+                </p>
+                <button
+                  type="button"
+                  onClick={createShipment}
+                  disabled={creatingShipment || order.status === "cancelled"}
+                  className="w-full rounded-full bg-emerald-600 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {creatingShipment ? "Creating shipment…" : "Create shipment & buy label"}
+                </button>
+              </>
+            )}
+            {shipmentMsg && (
+              <p className={`text-sm ${shipmentMsg.includes("failed") || shipmentMsg.includes("Failed") ? "text-rose-600" : "text-emerald-600"}`}>
+                {shipmentMsg}
+              </p>
             )}
           </div>
 
