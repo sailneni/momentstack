@@ -1,9 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
+
+function RouteWatcher({
+  onRouteChange,
+}: {
+  onRouteChange: () => void;
+}) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onRouteChange();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+  return null;
+}
 
 type UserInfo = {
   id: string;
@@ -15,7 +28,6 @@ type UserInfo = {
 export default function Header() {
   const { itemCount } = useCart();
   const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState<UserInfo>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -27,12 +39,6 @@ export default function Header() {
       .then((data: { user: UserInfo }) => setUser(data.user ?? null))
       .catch(() => setUser(null));
   }, []);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false);
-    setMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -304,6 +310,15 @@ export default function Header() {
           </nav>
         </div>
       )}
+
+      <Suspense fallback={null}>
+        <RouteWatcher
+          onRouteChange={() => {
+            setMobileOpen(false);
+            setMenuOpen(false);
+          }}
+        />
+      </Suspense>
     </header>
   );
 }
