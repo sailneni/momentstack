@@ -670,9 +670,9 @@ export default function CheckoutClient() {
     <div className="flex min-h-screen flex-col bg-[#faf7f2] text-stone-800">
       <Header />
       <main className="flex-1">
-        <div className="mx-auto w-full max-w-screen-lg px-6 py-10">
+        <div className="mx-auto w-full max-w-screen-lg px-4 py-8 sm:px-6 sm:py-10">
           <Link href="/shop" className="inline-flex items-center gap-1.5 text-sm text-stone-500 transition-colors hover:text-rose-500">← Continue shopping</Link>
-          <h1 className="mt-4 font-serif text-3xl text-stone-800">Checkout</h1>
+          <h1 className="mt-4 font-serif text-2xl text-stone-800 sm:text-3xl">Checkout</h1>
 
           <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1">

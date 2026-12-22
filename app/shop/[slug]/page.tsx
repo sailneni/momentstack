@@ -76,7 +76,7 @@ async function ProductDetails({ params }: { params: Params }) {
           ? "Polaroid photo cuts"
           : "Photo calendar"}
       </span>
-      <h1 className="mt-2 font-serif text-4xl text-stone-800">
+      <h1 className="mt-2 font-serif text-3xl text-stone-800 sm:text-4xl">
         {product.name}
       </h1>
       <p className="mt-3 text-base leading-relaxed text-stone-600">
@@ -98,7 +98,7 @@ export default function ProductPage({ params }: { params: Params }) {
     <div className="flex min-h-screen flex-col bg-[#faf7f2] text-stone-800">
       <Header />
       <main className="flex flex-1 flex-col">
-        <div className="mx-auto w-full max-w-screen-xl px-6 pt-4">
+        <div className="mx-auto w-full max-w-screen-xl px-4 pt-4 sm:px-6">
           <Link
             href="/shop"
             className="inline-flex items-center gap-1.5 text-sm text-stone-500 transition-colors hover:text-rose-500"

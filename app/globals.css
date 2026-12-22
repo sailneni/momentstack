@@ -29,3 +29,27 @@ html {
   background-color: #fecdd3;
   color: #1c1917;
 }
+
+/* Responsive preview panel height for the product customizer.
+   On mobile: compact so controls remain easily accessible.
+   On md+: tall sticky panel as designed for desktop/tablet. */
+.customizer-preview-height {
+  height: clamp(240px, 56vw, 360px);
+}
+
+@media (min-width: 768px) {
+  .customizer-preview-height {
+    height: max(480px, calc(100vh - 7rem));
+  }
+}
+
+/* A4 calendar preview thumbnail height — taller on mobile so layout is legible. */
+.a4-cal-preview {
+  max-height: min(70vh, 85vw);
+}
+
+@media (min-width: 768px) {
+  .a4-cal-preview {
+    max-height: 52vw;
+  }
+}

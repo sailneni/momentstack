@@ -15,7 +15,7 @@ function ConfirmationContent() {
   const instagram    = process.env.NEXT_PUBLIC_INSTAGRAM      ?? "@momentstack";
 
   return (
-    <div className="mx-auto w-full max-w-lg px-6 py-16 text-center">
+    <div className="mx-auto w-full max-w-lg px-4 py-10 text-center sm:px-6 sm:py-16">
       {/* Success icon */}
       <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-10 w-10 text-emerald-600">
@@ -23,7 +23,7 @@ function ConfirmationContent() {
         </svg>
       </div>
 
-      <h1 className="mt-6 font-serif text-3xl text-stone-800">Order received!</h1>
+      <h1 className="mt-6 font-serif text-2xl text-stone-800 sm:text-3xl">Order received!</h1>
       <p className="mt-3 text-stone-600">
         Your order has been created. Complete your Interac e-Transfer and we&apos;ll verify and confirm it.
       </p>
@@ -45,17 +45,17 @@ function ConfirmationContent() {
           We received your order. If you haven&apos;t sent the payment yet, please send:
         </p>
         <div className="mt-3 space-y-2 text-sm">
-          <div className="flex justify-between rounded-xl bg-white px-4 py-2.5 border border-amber-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 border border-amber-100">
             <span className="text-stone-500">Send to</span>
-            <span className="font-mono font-medium text-stone-800">{interacEmail}</span>
+            <span className="break-all font-mono font-medium text-stone-800">{interacEmail}</span>
           </div>
-          <div className="flex justify-between rounded-xl bg-white px-4 py-2.5 border border-amber-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 border border-amber-100">
             <span className="text-stone-500">Recipient</span>
             <span className="font-medium text-stone-800">{businessName}</span>
           </div>
-          <div className="flex justify-between rounded-xl bg-white px-4 py-2.5 border border-amber-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 border border-amber-100">
             <span className="text-stone-500">Message</span>
-            <span className="font-mono font-medium text-stone-800">{orderId}</span>
+            <span className="break-all font-mono font-medium text-stone-800">{orderId}</span>
           </div>
         </div>
         <p className="mt-3 text-xs text-amber-700">

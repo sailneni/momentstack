@@ -528,7 +528,7 @@ export default function CalendarEditor({
         /* ── A4 photo editor ── */
         <>
           {/* Full A4 page live preview — capped height so controls stay reachable */}
-          <div className="w-full overflow-y-auto rounded-xl border border-stone-200 shadow-sm" style={{ maxHeight: "52vw" }}>
+          <div className="a4-cal-preview w-full overflow-y-auto rounded-xl border border-stone-200 shadow-sm">
             <CalendarA4Page
               templateId={templateId}
               year={year}

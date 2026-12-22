@@ -17,18 +17,15 @@ export default function ProductCustomizerLayout({
     <PreviewProvider>
       {/*
         On desktop: two equal columns, left is sticky and viewport-tall,
-        right scrolls independently. On mobile: stacked.
+        right scrolls independently. On mobile: stacked vertically.
       */}
       <div
-        className={`mx-auto w-full max-w-screen-xl px-6 ${className ?? ""}`}
+        className={`mx-auto w-full max-w-screen-xl px-4 sm:px-6 ${className ?? ""}`}
       >
-        <div className="flex flex-col gap-8 py-6 md:flex-row md:items-start md:gap-10">
-          {/* Left: live preview — sticky, fills remaining viewport */}
+        <div className="flex flex-col gap-6 py-4 md:flex-row md:items-start md:gap-10 md:py-6">
+          {/* Left: live preview — compact on mobile, sticky+tall on desktop */}
           <div className="w-full md:sticky md:top-6 md:w-[46%] md:flex-shrink-0">
-            <div
-              className="flex flex-col"
-              style={{ height: "max(480px, calc(100vh - 7rem))" }}
-            >
+            <div className="customizer-preview-height flex flex-col">
               <OutcomePreview productSlug={productSlug} />
             </div>
           </div>

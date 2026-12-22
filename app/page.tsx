@@ -16,7 +16,7 @@ function HowItWorksStep({
   description: string;
 }) {
   return (
-    <li className="flex flex-col rounded-2xl bg-[#faf7f2] p-7">
+    <li className="flex flex-col rounded-2xl bg-[#faf7f2] p-6 sm:p-7">
       <span className="font-serif text-4xl text-rose-300">{number}</span>
       <h3 className="mt-3 font-serif text-lg text-stone-800">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-stone-600">{description}</p>
@@ -73,16 +73,16 @@ function TemplateStrip() {
   const polaroids = templates.filter((t) => t.productSlug === "polaroid-cuts");
 
   return (
-    <section className="overflow-hidden bg-white py-20">
-      <div className="mx-auto max-w-5xl px-6">
+    <section className="overflow-hidden bg-white py-14 sm:py-20">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
 
         {/* ── Section header ─────────────────────────────────── */}
-        <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between sm:mb-12">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-rose-400 mb-3">
               Our designs
             </p>
-            <h2 className="font-serif text-4xl leading-snug text-stone-800">
+            <h2 className="font-serif text-3xl leading-snug text-stone-800 sm:text-4xl">
               Six styles, one perfect print.
             </h2>
             <p className="mt-3 max-w-sm text-stone-500 text-sm leading-relaxed">
@@ -103,18 +103,18 @@ function TemplateStrip() {
         </div>
 
         {/* ── Polaroid prints ─────────────────────────────────── */}
-        <div className="grid grid-cols-3 gap-5 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:gap-5 sm:grid-cols-6">
           {polaroids.map((t, i) => (
             <PolaroidShowcaseCard key={t.id} t={t} index={i} />
           ))}
         </div>
 
         {/* Footer nudge */}
-        <div className="mt-10 flex items-center justify-center gap-6 text-xs text-stone-400">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-stone-400 sm:mt-10">
           <span>✦ 300 DPI quality</span>
-          <span className="h-3 w-px bg-stone-200" />
+          <span className="hidden h-3 w-px bg-stone-200 sm:block" />
           <span>✦ Ships across Canada</span>
-          <span className="h-3 w-px bg-stone-200" />
+          <span className="hidden h-3 w-px bg-stone-200 sm:block" />
           <span>✦ 21 calendar designs too</span>
         </div>
 
@@ -131,11 +131,11 @@ export default function Home() {
         <Hero />
 
         {/* Products */}
-        <section id="products" className="bg-white py-20">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <section id="products" className="bg-white py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:mb-10">
               <div>
-                <h2 className="font-serif text-4xl text-stone-800">
+                <h2 className="font-serif text-3xl text-stone-800 sm:text-4xl">
                   Our keepsakes
                 </h2>
                 <p className="mt-2 text-stone-500">
@@ -150,7 +150,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid gap-6 sm:gap-8 md:grid-cols-2">
               {products.map((product) => (
                 <ProductCard key={product.slug} product={product} />
               ))}
@@ -159,8 +159,8 @@ export default function Home() {
         </section>
 
         {/* Features bar */}
-        <section className="border-y border-stone-100 bg-white py-6">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-6">
+        <section className="border-y border-stone-100 bg-white py-5 sm:py-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 px-4 sm:px-6">
             <FeaturePill icon="🖨️" label="300 DPI professional quality" />
             <FeaturePill icon="✏️" label="Canva-style editor" />
             <FeaturePill icon="🇨🇦" label="Shipped across Canada" />
@@ -170,13 +170,13 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="bg-white py-20">
-          <div className="mx-auto max-w-6xl px-6">
-            <h2 className="font-serif text-4xl text-stone-800">How it works</h2>
+        <section id="how-it-works" className="bg-white py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="font-serif text-3xl text-stone-800 sm:text-4xl">How it works</h2>
             <p className="mt-2 text-stone-500">
               From your phone to your hands in just a few steps.
             </p>
-            <ol className="mt-10 grid gap-5 md:grid-cols-4">
+            <ol className="mt-8 grid gap-4 sm:gap-5 sm:mt-10 md:grid-cols-4">
               <HowItWorksStep
                 number="01"
                 title="Choose a product"
@@ -205,9 +205,9 @@ export default function Home() {
         <TemplateStrip />
 
         {/* CTA banner */}
-        <section className="bg-stone-800 py-20 text-center text-white">
-          <div className="mx-auto max-w-xl px-6">
-            <h2 className="font-serif text-4xl leading-tight">
+        <section className="bg-stone-800 py-16 text-center text-white sm:py-20">
+          <div className="mx-auto max-w-xl px-4 sm:px-6">
+            <h2 className="font-serif text-3xl leading-tight sm:text-4xl">
               Ready to create something beautiful?
             </h2>
             <p className="mt-4 text-stone-400">
@@ -224,7 +224,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-stone-200 bg-[#faf7f2] px-6 py-10 text-center text-sm text-stone-500">
+      <footer className="border-t border-stone-200 bg-[#faf7f2] px-4 py-10 text-center text-sm text-stone-500 sm:px-6">
         <p className="font-serif text-lg text-stone-700">MomentStack</p>
         <p className="mt-2">
           Personalized photo prints, made with love in Canada.
