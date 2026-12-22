@@ -1,6 +1,10 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+let _resend: Resend | null = null;
+function getResend(): Resend {
+  if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY);
+  return _resend;
+}
 
 const FROM        = process.env.EMAIL_FROM ?? "noreply@momentstack.ca";
 const BIZ_NAME    = process.env.BUSINESS_NAME ?? "Moment Stack";
@@ -23,7 +27,7 @@ export async function sendOrderConfirmation(data: OrderEmailData): Promise<void>
     )
     .join("");
 
-  await resend.emails.send({
+  await getResend().emails.send({
     from:    `${BIZ_NAME} <${FROM}>`,
     to:      data.customerEmail,
     subject: `Order confirmed – ${data.orderId}`,
@@ -58,7 +62,7 @@ export async function sendOrderConfirmation(data: OrderEmailData): Promise<void>
 }
 
 export async function sendAdminOrderNotification(data: OrderEmailData): Promise<void> {
-  await resend.emails.send({
+  await getResend().emails.send({
     from:    `${BIZ_NAME} <${FROM}>`,
     to:      BIZ_EMAIL,
     subject: `New order ${data.orderId} – CAD $${data.total.toFixed(2)}`,
@@ -76,7 +80,7 @@ export async function sendAdminOrderNotification(data: OrderEmailData): Promise<
 }
 
 export async function sendPaymentConfirmed(data: { orderId: string; customerEmail: string; customerName: string }): Promise<void> {
-  await resend.emails.send({
+  await getResend().emails.send({
     from:    `${BIZ_NAME} <${FROM}>`,
     to:      data.customerEmail,
     subject: `Payment confirmed – ${data.orderId}`,
@@ -92,7 +96,7 @@ export async function sendPaymentConfirmed(data: { orderId: string; customerEmai
 }
 
 export async function sendPaymentRejected(data: { orderId: string; customerEmail: string; customerName: string }): Promise<void> {
-  await resend.emails.send({
+  await getResend().emails.send({
     from:    `${BIZ_NAME} <${FROM}>`,
     to:      data.customerEmail,
     subject: `Payment issue – ${data.orderId}`,
