@@ -2,10 +2,11 @@ import { jsPDF } from "jspdf";
 import type { Design } from "@/components/DesignControls";
 import type { Crop } from "@/components/PhotoEditor";
 import type { Size } from "@/data/sizes";
+import { sharpenCanvas } from "@/lib/canvasSharpen";
 
 type PrintPhoto = { file: File; crop: Crop; design: Design };
 
-const DPI = 300;
+const DPI = 600;
 const BLEED = 3; // mm
 const toPx = (mm: number) => Math.round((mm / 25.4) * DPI);
 
@@ -57,6 +58,8 @@ async function drawPrint(
   canvas.height = height + bleed * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not supported.");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   ctx.fillStyle = bgColors[templateId] ?? photo.design.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -73,7 +76,7 @@ async function drawPrint(
   const w = width  - side * 2 + extra * 2;
   const h = height - strip * 2 - top - bottom - 16 * u;
 
-  const image = await createImageBitmap(photo.file);
+  const image = await createImageBitmap(photo.file, { colorSpaceConversion: "none" });
   const { crop } = photo;
   const photoRotation = crop.rotation ?? 0;
   const needsSwap = photoRotation === 90 || photoRotation === 270;
@@ -274,7 +277,8 @@ async function drawPrint(
     ctx.fillText("♥", width - 4 * u, height - 3 * u);
   }
 
-  return canvas.toDataURL("image/jpeg", 0.95);
+  sharpenCanvas(ctx);
+  return canvas.toDataURL("image/jpeg", 0.98);
 }
 
 export async function exportRetroPdf(

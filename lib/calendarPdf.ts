@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { months, LANDSCAPE_TEMPLATES } from "@/components/CalendarPage";
 import type { Crop } from "@/components/PhotoEditor";
 import type { Size } from "@/data/sizes";
+import { sharpenCanvas } from "@/lib/canvasSharpen";
 
 type MonthPhoto = { file: File; crop: Crop };
 
@@ -25,7 +26,7 @@ export type CalPdfSettings = {
   photoBg?: string;
 };
 
-const DPI   = 300;
+const DPI   = 600;
 const BLEED = 3; // mm
 const toPx  = (mm: number) => Math.round((mm / 25.4) * DPI);
 
@@ -41,7 +42,7 @@ async function drawPhoto(
   radii: number[] = [0, 0, 0, 0]
 ) {
   if (!photo) return;
-  const image   = await createImageBitmap(photo.file);
+  const image   = await createImageBitmap(photo.file, { colorSpaceConversion: "none" });
   const { crop } = photo;
   const scale   = Math.max(w / image.width, h / image.height);
   const dw      = image.width  * scale;
@@ -52,6 +53,8 @@ async function drawPhoto(
   const top     = originY + crop.zoom * (((h - dh) * crop.y) / 100 - originY);
 
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, radii);
   ctx.clip();
@@ -258,6 +261,8 @@ async function drawCover(
   canvas.height = height + bleed * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas not supported.");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   const c = ctx; // non-null alias for use inside closures
   // Fill the full canvas (including bleed area) with white before translating.
   // Without this the bleed strip is transparent → black in JPEG output.
@@ -432,7 +437,8 @@ async function drawCover(
     ctx.fill();
   }
 
-  return canvas.toDataURL("image/jpeg", 0.92);
+  sharpenCanvas(ctx);
+  return canvas.toDataURL("image/jpeg", 0.98);
 }
 
 // ── Main draw function ────────────────────────────────────────────────────────
@@ -464,6 +470,8 @@ async function drawMonth(
   canvas.height = height + bleed * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas not supported.");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   // Cover the full canvas (bleed included) so JPEG bleed strip is never black.
   ctx.fillStyle = "#ffffff";
@@ -1605,7 +1613,8 @@ async function drawMonth(
     drawCalGrid(ctx, month, year, specialDates, 6 * u, gridTop, cellW, cellH, accent, "#292524", 3.5 * u, weekStart);
   }
 
-  return canvas.toDataURL("image/jpeg", 0.92);
+  sharpenCanvas(ctx);
+  return canvas.toDataURL("image/jpeg", 0.98);
 }
 
 // ── A4 annual calendar renderer ───────────────────────────────────────────────
@@ -1720,6 +1729,8 @@ async function drawA4Page(
   canvas.height = H + bleed * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas not supported.");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1845,7 +1856,8 @@ async function drawA4Page(
       );
     }
 
-    return canvas.toDataURL("image/jpeg", 0.92); // early return — no separate title/grid
+    sharpenCanvas(ctx);
+    return canvas.toDataURL("image/jpeg", 0.98); // early return — no separate title/grid
 
   } else if (templateId === "a4-floral" || templateId === "a4-floral-rose") {
     // Circle: 40cqw diameter (r = 20% of W = 42mm), top padding 10cqw
@@ -2152,7 +2164,8 @@ async function drawA4Page(
     drawFloralCorner(ctx, W, H, -1, -1, s); // bottom-right (mirror X+Y)
   }
 
-  return canvas.toDataURL("image/jpeg", 0.92);
+  sharpenCanvas(ctx);
+  return canvas.toDataURL("image/jpeg", 0.98);
 }
 
 // ── Export ────────────────────────────────────────────────────────────────────
