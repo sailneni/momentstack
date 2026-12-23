@@ -25,7 +25,7 @@ export default function ProductCustomizerLayout({
         <div className="flex flex-col gap-6 py-4 md:flex-row md:items-start md:gap-10 md:py-6">
           {/* Left: live preview — compact on mobile, sticky+tall on desktop */}
           <div className="w-full md:sticky md:top-6 md:w-[46%] md:flex-shrink-0">
-            <div className="customizer-preview-height flex flex-col">
+            <div className="customizer-preview-height flex flex-col overflow-hidden">
               <OutcomePreview productSlug={productSlug} />
             </div>
           </div>

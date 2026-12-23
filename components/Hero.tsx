@@ -3,7 +3,7 @@ import Image from "next/image";
 
 function PolaroidCollage() {
   return (
-    <div className="relative h-72 w-full select-none sm:h-96" aria-hidden="true">
+    <div className="relative h-72 w-full select-none overflow-hidden sm:h-96" aria-hidden="true">
       {/* Back-left card */}
       <div className="absolute left-4 top-6 -rotate-12 w-32 bg-white p-2.5 pb-9 shadow-xl ring-1 ring-stone-100 sm:w-40">
         <div className="relative aspect-square overflow-hidden">

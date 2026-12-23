@@ -34,7 +34,7 @@ html {
    On mobile: compact so controls remain easily accessible.
    On md+: tall sticky panel as designed for desktop/tablet. */
 .customizer-preview-height {
-  height: clamp(240px, 56vw, 360px);
+  height: clamp(320px, 82vw, 460px);
 }
 
 @media (min-width: 768px) {

@@ -191,7 +191,7 @@ function ProductShowcase({ productSlug }: { productSlug: string }) {
 
   if (isCalendar) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 px-8">
+      <div className="flex h-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 px-8">
         <div className="relative">
           <div className="w-40 overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-lg">
             <div className="bg-indigo-500 py-2 text-center text-xs font-semibold uppercase tracking-widest text-white">
@@ -232,7 +232,7 @@ function ProductShowcase({ productSlug }: { productSlug: string }) {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 px-8">
+    <div className="flex h-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 px-8">
       <div className="relative h-44 w-44">
         <div
           className="absolute inset-0 overflow-hidden rounded-sm bg-white shadow-md"
@@ -278,7 +278,7 @@ function ProductShowcase({ productSlug }: { productSlug: string }) {
 function FormatShowcase({ formatId }: { formatId: string }) {
   if (formatId === "ring-bound") {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl bg-gradient-to-br from-stone-50 to-zinc-100 px-8">
+      <div className="flex h-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-stone-50 to-zinc-100 px-8">
         <div className="relative h-44 w-32">
           {[-12, -4, 4, 12].map((deg, i) => (
             <div
@@ -306,7 +306,7 @@ function FormatShowcase({ formatId }: { formatId: string }) {
 
   if (formatId === "individual") {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50 px-8">
+      <div className="flex h-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 to-rose-50 px-8">
         <div className="relative h-44 w-44">
           {[
             { deg: -12, tx: -18, ty: 8, grad: "135deg,#f5d6a0 0%,#e8b870 100%" },
@@ -335,7 +335,7 @@ function FormatShowcase({ formatId }: { formatId: string }) {
 
   /* Easel / calendar format or no format chosen yet */
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 px-8">
+    <div className="flex h-full flex-col items-center justify-center gap-5 overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 px-8">
       <div className="relative h-36 w-28">
         {[8, 4, 0].map((deg, i) => (
           <div
@@ -372,7 +372,7 @@ function FormatShowcase({ formatId }: { formatId: string }) {
 function DesignPlaceholder({ productSlug }: { productSlug: string }) {
   const count = templates.filter((t) => t.productSlug === productSlug).length;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 rounded-2xl bg-gradient-to-br from-stone-50 to-indigo-50 px-8">
+    <div className="flex h-full flex-col items-center justify-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-stone-50 to-indigo-50 px-8">
       <div className="relative h-32 w-32">
         {[{ deg: -9, l: 0 }, { deg: 2, l: 16 }, { deg: 11, l: 28 }].map(({ deg, l }, i) => (
           <div
@@ -499,9 +499,9 @@ function CalendarDesignShowcase({
 
   if (isA4) {
     return (
-      <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-4">
-        <div className="mb-3 flex-shrink-0">
-          <p className="font-serif text-lg text-stone-800">{templateName}</p>
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-3 sm:p-4">
+        <div className="mb-2 flex-shrink-0 sm:mb-3">
+          <p className="font-serif text-base text-stone-800 sm:text-lg">{templateName}</p>
           <p className="text-xs text-stone-400 mt-0.5">A4 · all 12 months on one page</p>
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
@@ -572,17 +572,17 @@ function A4LivePreview({
   const photoCount = a4Photos.filter(Boolean).length;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-4">
-      <div className="mb-3 flex flex-shrink-0 items-center justify-between">
-        <div>
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-stone-50 to-slate-100 p-3 sm:p-4">
+      <div className="mb-2 flex flex-shrink-0 items-center justify-between gap-2 sm:mb-3">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">
             Live preview
           </p>
-          <h3 className="mt-0.5 font-serif text-lg text-stone-800">
+          <h3 className="mt-0.5 truncate font-serif text-sm text-stone-800 sm:text-lg">
             A4 Calendar {calPreview.startYear}
           </h3>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-medium ${
+        <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:px-3 sm:py-1 ${
           photoCount >= areaCount ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500"
         }`}>
           {photoCount}/{areaCount} photo{areaCount !== 1 ? "s" : ""}
@@ -636,19 +636,19 @@ function CalendarLivePreview({
   const readyCount = calPreview.photos.filter(Boolean).length;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 p-4">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 p-3 sm:p-4">
       {/* Header */}
-      <div className="mb-3 flex flex-shrink-0 items-center justify-between">
-        <div>
+      <div className="mb-2 flex flex-shrink-0 items-center justify-between gap-2 sm:mb-3">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
             Live preview
           </p>
-          <h3 className="mt-0.5 font-serif text-lg text-stone-800">
+          <h3 className="mt-0.5 truncate font-serif text-sm text-stone-800 sm:text-lg">
             {months[month]} {year}
           </h3>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${
+          className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:px-3 sm:py-1 ${
             readyCount === 12
               ? "bg-emerald-100 text-emerald-700"
               : "bg-indigo-100 text-indigo-600"
@@ -659,8 +659,8 @@ function CalendarLivePreview({
       </div>
 
       {/* CalendarPage preview */}
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <div style={{ width: "90%", maxWidth: 240 }}>
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+        <div className="w-[90%] max-w-[160px] sm:max-w-[240px]">
           <CalendarPage
             templateId={frameStyle}
             size={size}
@@ -688,8 +688,8 @@ function CalendarLivePreview({
       </div>
 
       {/* 12-month navigator */}
-      <div className="mt-3 flex-shrink-0">
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-stone-400">
+      <div className="mt-2 flex-shrink-0 sm:mt-3">
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-stone-400">
           All months
         </p>
         <div className="grid grid-cols-6 gap-1">
@@ -804,24 +804,24 @@ export default function OutcomePreview({
   const isRingBound = formatId === "ring-bound";
 
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-gradient-to-br from-stone-50 to-rose-50 p-5">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-stone-50 to-rose-50 p-3 sm:p-5">
       {/* Header */}
-      <div className="mb-4 flex flex-shrink-0 items-center justify-between">
-        <div>
+      <div className="mb-2 flex flex-shrink-0 items-center justify-between gap-2 sm:mb-4">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-widest text-rose-400">
             Live preview
           </p>
-          <h3 className="mt-0.5 font-serif text-xl text-stone-800">
+          <h3 className="mt-0.5 truncate font-serif text-base text-stone-800 sm:text-xl">
             {isRingBound ? "Ring-bound collection" : "Your prints"}
           </h3>
         </div>
         {photos.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-600">
+          <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-600 sm:px-3 sm:py-1">
               {photos.length} photo{photos.length !== 1 ? "s" : ""}
             </span>
             {photos.length > 1 && (
-              <span className="text-xs text-stone-400">
+              <span className="hidden text-xs text-stone-400 sm:inline">
                 {safeIdx + 1} / {photos.length}
               </span>
             )}
@@ -855,7 +855,7 @@ export default function OutcomePreview({
 
       {/* Prev / next dots */}
       {photos.length > 1 && (
-        <div className="mt-4 flex flex-shrink-0 items-center justify-center gap-3">
+        <div className="mt-2 flex flex-shrink-0 items-center justify-center gap-3 sm:mt-4">
           <button
             type="button"
             onClick={() => setSelectedIdx(Math.max(0, safeIdx - 1))}
