@@ -6,7 +6,7 @@ import { sharpenCanvas } from "@/lib/canvasSharpen";
 
 type PrintPhoto = { file: File; crop: Crop; design: Design };
 
-const DPI = 600;
+const DPI = 1200;
 const BLEED = 3; // mm
 const toPx = (mm: number) => Math.round((mm / 25.4) * DPI);
 
