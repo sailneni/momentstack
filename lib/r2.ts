@@ -86,9 +86,7 @@ export async function uploadStream(
     new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
-      // The AWS SDK v3 accepts a ReadableStream as Body in both Node.js and
-      // Web Streams environments (Cloudflare Workers with nodejs_compat).
-      Body: body as unknown as Parameters<typeof PutObjectCommand>[0]["Body"],
+      Body: body as unknown as Blob,
       ContentType: contentType,
       ...(contentLength !== undefined ? { ContentLength: contentLength } : {}),
     }),
