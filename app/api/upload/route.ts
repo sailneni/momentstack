@@ -77,22 +77,26 @@ export async function PUT(req: NextRequest) {
   const contentType   = req.headers.get("content-type") ?? "application/octet-stream";
   const contentLength = req.headers.get("content-length");
 
-  try {
-    // Stream the body directly to R2 — avoids buffering the entire PDF in
-    // Worker/server memory, which fails for large files in edge runtimes.
-    const { uploadStream } = await import("@/lib/r2");
-    await uploadStream(
-      key,
-      req.body ?? new ReadableStream(),
-      contentType,
-      contentLength ? parseInt(contentLength, 10) : undefined,
+  // Fail fast with a clear message if R2 is not configured
+  if (!process.env.R2_ACCOUNT_ID || !process.env.R2_BUCKET_NAME ||
+      !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) {
+    return NextResponse.json(
+      { error: "R2 storage is not configured. Add R2_ACCOUNT_ID, R2_BUCKET_NAME, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY to .env.local." },
+      { status: 503 },
     );
+  }
+
+  try {
+    const arrayBuf = await req.arrayBuffer();
+    const buffer   = Buffer.from(arrayBuf);
+    const { uploadBuffer } = await import("@/lib/r2");
+    await uploadBuffer(key, buffer, contentType);
     const publicUrl = `${(process.env.R2_PUBLIC_URL ?? "").replace(/\/$/, "")}/${key}`;
     return NextResponse.json({ key, publicUrl });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("R2 upload error:", msg);
-    return NextResponse.json({ error: `Upload failed: ${msg}` }, { status: 500 });
+    return NextResponse.json({ error: `R2 upload failed: ${msg}` }, { status: 500 });
   }
 }
 

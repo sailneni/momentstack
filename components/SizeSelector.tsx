@@ -858,21 +858,33 @@ export default function SizeSelector({ slug }: { slug: string }) {
           onUpload={async () => {
             const sessionId = crypto.randomUUID();
 
-            // Upload via server-side proxy — avoids browser CORS on direct R2 PUTs
+            // Two-step presigned upload: get a signed R2 URL from the server,
+            // then PUT the PDF directly to R2 from the browser — Vercel never
+            // sees the file bytes, so the 4.5 MB function payload limit is avoided.
             async function uploadBlob(blob: Blob, filename: string): Promise<string> {
-              const params = new URLSearchParams({ sessionId, filename });
-              const res = await fetch(`/api/upload?${params.toString()}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/pdf", "Content-Length": String(blob.size) },
-                body: blob,
+              // Step 1: get presigned URL + key from our API
+              const presignRes = await fetch("/api/upload", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sessionId, filename, contentType: "application/pdf" }),
               });
-              if (!res.ok) {
-                const text = await res.text().catch(() => "");
-                let msg = "Upload failed";
+              if (!presignRes.ok) {
+                const text = await presignRes.text().catch(() => "");
+                let msg = "Could not prepare upload";
                 try { msg = (JSON.parse(text) as { error?: string }).error ?? msg; } catch { /* non-JSON */ }
                 throw new Error(msg);
               }
-              const { key } = await res.json() as { key: string };
+              const { uploadUrl, key } = await presignRes.json() as { uploadUrl: string; key: string };
+
+              // Step 2: PUT the PDF directly to R2 (bypasses Vercel size limit)
+              const uploadRes = await fetch(uploadUrl, {
+                method: "PUT",
+                headers: { "Content-Type": "application/pdf" },
+                body: blob,
+              });
+              if (!uploadRes.ok) {
+                throw new Error(`Upload to storage failed (${uploadRes.status})`);
+              }
               return key;
             }
 
