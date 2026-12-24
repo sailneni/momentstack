@@ -863,12 +863,14 @@ export default function SizeSelector({ slug }: { slug: string }) {
               const params = new URLSearchParams({ sessionId, filename });
               const res = await fetch(`/api/upload?${params.toString()}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/pdf" },
+                headers: { "Content-Type": "application/pdf", "Content-Length": String(blob.size) },
                 body: blob,
               });
               if (!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error((data as { error?: string }).error ?? "Upload failed");
+                const text = await res.text().catch(() => "");
+                let msg = "Upload failed";
+                try { msg = (JSON.parse(text) as { error?: string }).error ?? msg; } catch { /* non-JSON */ }
+                throw new Error(msg);
               }
               const { key } = await res.json() as { key: string };
               return key;

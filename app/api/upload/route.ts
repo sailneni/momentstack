@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { presignUpload, listOrderFiles, deleteOrderFiles, uploadBuffer } from "@/lib/r2";
+import { presignUpload, listOrderFiles, deleteOrderFiles } from "@/lib/r2";
 import { getOrderById } from "@/lib/db";
 
 function isAdmin(req: NextRequest): boolean {
@@ -63,8 +63,8 @@ export async function POST(req: NextRequest) {
 
 /**
  * PUT /api/upload?sessionId=xxx&filename=foo.pdf
- * Server-side upload — client sends the blob here, server uploads to R2.
- * Avoids browser CORS requirements for cross-origin R2 endpoints.
+ * Server-side upload — streams the request body directly to R2 without
+ * buffering it all in Worker memory. Avoids browser CORS on direct R2 PUTs.
  */
 export async function PUT(req: NextRequest) {
   const sessionId = req.nextUrl.searchParams.get("sessionId");
@@ -72,19 +72,27 @@ export async function PUT(req: NextRequest) {
   if (!sessionId || !filename) {
     return NextResponse.json({ error: "sessionId and filename are required." }, { status: 422 });
   }
-  const safe        = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 128);
-  const key         = `uploads/pending/${sessionId}/${Date.now()}-${safe}`;
-  const contentType = req.headers.get("content-type") ?? "application/octet-stream";
+  const safe          = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 128);
+  const key           = `uploads/pending/${sessionId}/${Date.now()}-${safe}`;
+  const contentType   = req.headers.get("content-type") ?? "application/octet-stream";
+  const contentLength = req.headers.get("content-length");
 
   try {
-    const arrayBuf = await req.arrayBuffer();
-    const buffer   = Buffer.from(arrayBuf);
-    await uploadBuffer(key, buffer, contentType);
+    // Stream the body directly to R2 — avoids buffering the entire PDF in
+    // Worker/server memory, which fails for large files in edge runtimes.
+    const { uploadStream } = await import("@/lib/r2");
+    await uploadStream(
+      key,
+      req.body ?? new ReadableStream(),
+      contentType,
+      contentLength ? parseInt(contentLength, 10) : undefined,
+    );
     const publicUrl = `${(process.env.R2_PUBLIC_URL ?? "").replace(/\/$/, "")}/${key}`;
     return NextResponse.json({ key, publicUrl });
   } catch (err) {
-    console.error("R2 server-side upload error:", err);
-    return NextResponse.json({ error: "Upload to storage failed." }, { status: 500 });
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("R2 upload error:", msg);
+    return NextResponse.json({ error: `Upload failed: ${msg}` }, { status: 500 });
   }
 }
 

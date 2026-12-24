@@ -72,6 +72,29 @@ export async function uploadBuffer(key: string, body: Buffer, contentType: strin
   await r2.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: body, ContentType: contentType }));
 }
 
+/**
+ * Stream-based upload — passes the ReadableStream directly to R2 without
+ * buffering it all in memory first. Required for large files in edge runtimes.
+ */
+export async function uploadStream(
+  key: string,
+  body: ReadableStream,
+  contentType: string,
+  contentLength?: number,
+): Promise<void> {
+  await r2.send(
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      // The AWS SDK v3 accepts a ReadableStream as Body in both Node.js and
+      // Web Streams environments (Cloudflare Workers with nodejs_compat).
+      Body: body as unknown as Parameters<typeof PutObjectCommand>[0]["Body"],
+      ContentType: contentType,
+      ...(contentLength !== undefined ? { ContentLength: contentLength } : {}),
+    }),
+  );
+}
+
 /** Presigned URL for admin to GET one file (expires 1 hour). */
 export async function presignDownload(key: string): Promise<string> {
   return getSignedUrl(
