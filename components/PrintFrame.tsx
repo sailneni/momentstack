@@ -285,9 +285,7 @@ export default function PrintFrame({
         {isFilm && <FilmStrip />}
 
         {isRingBound && (
-          <div className="flex h-[10cqw] shrink-0 items-center justify-center">
-            <span className="h-[6cqw] w-[6cqw] rounded-full border-[1.5cqw] border-stone-400 bg-stone-100" />
-          </div>
+          <div className="h-[10cqw] shrink-0" />
         )}
 
         <div
