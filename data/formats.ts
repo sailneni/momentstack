@@ -33,5 +33,11 @@ export const formats: Record<string, Format[]> = {
       description: "12 monthly prints connected at the top by two metal binder rings — flip each month on your wall or desk.",
       icon: "⊙",
     },
+    {
+      id: "a4",
+      label: "A4 single-page poster",
+      description: "All 12 months printed on one A4 sheet (8.27 × 11.69 in) — ready to frame or hang on a wall.",
+      icon: "▭",
+    },
   ],
 };

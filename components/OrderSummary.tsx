@@ -68,15 +68,15 @@ export default function OrderSummary({
 
   if (!product || !format) return null;
 
-  // Templates with significantly higher ink consumption (dark/full-bleed designs)
+  // Templates with higher ink consumption (dark/full-bleed designs)
   const DARK_INK_SURCHARGE: Record<string, number> = {
-    "mini-film": 3,    // Film Diary — full dark body
-    "mini-music": 3,   // Music Moment — full dark body
-    "std-story": 3,    // Full Story — full-bleed photo
-    "std-cover": 3,    // Cover Shot — dark gradient overlay
-    "a4-modern": 4,    // Modern Aesthetic — dark photo overlay
-    "a4-collage": 4,   // Photo Collage — 7-photo full-bleed
-    "a4-creative": 6,  // Colorful/Creative — dark slate background
+    "mini-film": 3,    // Film Diary — full dark body (12 cards)
+    "mini-music": 3,   // Music Moment — full dark body (12 cards)
+    "std-story": 2,    // Full Story — full-bleed photo
+    "std-cover": 2,    // Cover Shot — dark gradient overlay
+    "a4-modern": 2,    // Modern Aesthetic — dark photo overlay
+    "a4-collage": 3,   // Photo Collage — 7-photo full-bleed
+    "a4-creative": 3,  // Colorful/Creative — dark slate background
   };
 
   const totalUnits = productSlug === "mini-calendar" ? product.minUnits : quantity;
