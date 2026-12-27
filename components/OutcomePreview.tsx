@@ -663,7 +663,7 @@ function CalendarLivePreview({
       </div>
 
       {/* CalendarPage preview */}
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+      <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto py-1">
         <div className="w-[95%] max-w-[260px] sm:max-w-[320px]">
           <CalendarPage
             templateId={frameStyle}
