@@ -2274,7 +2274,10 @@ export async function exportCalendarPdf(
 }
 
 /** Same as exportCalendarPdf but returns a Blob instead of triggering a download. */
-export async function exportCalendarPdfBlob(settings: CalPdfSettings): Promise<Blob> {
+export async function exportCalendarPdfBlob(
+  settings: CalPdfSettings,
+  onProgress?: (done: number, total: number) => void
+): Promise<Blob> {
   const {
     photos, templateId: tmpl, size: sz,
     monthsMap, formatId: fmtId = "easel",
@@ -2289,6 +2292,7 @@ export async function exportCalendarPdfBlob(settings: CalPdfSettings): Promise<B
     const pdf = new jsPDF({ unit: "mm", format: a4Dims, orientation: "portrait" });
     const data = await drawA4Page(tmpl, photos, monthsMap, specDates, weekStart, calendarTitle, accentColorOpt, photoBgOpt);
     pdf.addImage(data, "JPEG", 0, 0, a4Dims[0], a4Dims[1]);
+    onProgress?.(1, 1);
     return pdf.output("blob");
   }
 
@@ -2299,10 +2303,13 @@ export async function exportCalendarPdfBlob(settings: CalPdfSettings): Promise<B
   const orientation = isLandscape ? "landscape" : "portrait";
 
   const pdf = new jsPDF({ unit: "mm", format: page, orientation });
+  const totalPages = photos.length + (coverPhoto ? 1 : 0);
+  let done = 0;
 
   if (coverPhoto) {
     const coverData = await drawCover(coverPhoto, calendarTitle, coverYear, sz, fmtId, tmpl);
     pdf.addImage(coverData, "JPEG", 0, 0, page[0], page[1]);
+    onProgress?.(++done, totalPages);
   }
 
   for (const [slot, photo] of photos.entries()) {
@@ -2314,6 +2321,7 @@ export async function exportCalendarPdfBlob(settings: CalPdfSettings): Promise<B
       specDates[slot] ?? [], weekStart, calendarTitle, accentColorOpt, photoBgOpt
     );
     pdf.addImage(data, "JPEG", 0, 0, page[0], page[1]);
+    onProgress?.(++done, totalPages);
   }
 
   return pdf.output("blob");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, memo } from "react";
 import PrintFrame from "@/components/PrintFrame";
 import CalendarPage, { months } from "@/components/CalendarPage";
 import CalendarA4Page from "@/components/CalendarA4Page";
@@ -38,6 +38,8 @@ function PhotoImg({ photo }: { photo: PreviewPhoto }) {
         objectPosition: `${photo.crop.x}% ${photo.crop.y}%`,
         transform: `rotate(${photo.crop.rotation ?? 0}deg) scale(${photo.crop.zoom})`,
         transformOrigin: "center center",
+        willChange: "transform",
+        imageRendering: "auto",
       }}
     />
   );
@@ -60,6 +62,8 @@ function CalSlotImg({ file, crop }: { file: File; crop: Crop }) {
         objectPosition: `${crop.x}% ${crop.y}%`,
         transform: `scale(${crop.zoom})`,
         transformOrigin: `${crop.x}% ${crop.y}%`,
+        willChange: "transform",
+        imageRendering: "auto",
       }}
     />
   );
@@ -67,16 +71,16 @@ function CalSlotImg({ file, crop }: { file: File; crop: Crop }) {
 
 /* ── filmstrip thumbnail ─────────────────────────────────────────── */
 
-function FilmThumb({
+const FilmThumb = memo(function FilmThumb({
   photo,
   index,
   active,
-  onClick,
+  onSelect,
 }: {
   photo: PreviewPhoto;
   index: number;
   active: boolean;
-  onClick: () => void;
+  onSelect: (i: number) => void;
 }) {
   const attach = useCallback(
     (img: HTMLImageElement | null) => {
@@ -90,7 +94,7 @@ function FilmThumb({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => onSelect(index - 1)}
       title={photo.design.caption || `Photo ${index}`}
       className={`relative h-16 w-14 flex-shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-200 ${
         active
@@ -104,7 +108,7 @@ function FilmThumb({
       </span>
     </button>
   );
-}
+});
 
 /* ── Polaroid main canvas ────────────────────────────────────────── */
 
@@ -150,7 +154,7 @@ function PolaroidCanvas({
         />
       )}
       {photo ? (
-        <div className="relative" style={{ width: "56%", maxWidth: 200 }}>
+        <div className="relative" style={{ width: "72%", maxWidth: 260 }}>
           <PrintFrame
             templateId={frameStyle}
             size={size}
@@ -660,7 +664,7 @@ function CalendarLivePreview({
 
       {/* CalendarPage preview */}
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-        <div className="w-[90%] max-w-[160px] sm:max-w-[240px]">
+        <div className="w-[95%] max-w-[260px] sm:max-w-[320px]">
           <CalendarPage
             templateId={frameStyle}
             size={size}
@@ -749,9 +753,10 @@ export default function OutcomePreview({
   const selectedPhoto = photos[safeIdx] ?? null;
   const firstPhoto = photos[0] ?? null;
 
-  function setSelectedIdx(i: number) {
-    preview?.update({ activePhotoIdx: i });
-  }
+  const setSelectedIdx = useCallback(
+    (i: number) => { preview?.update({ activePhotoIdx: i }); },
+    [preview]
+  );
 
   /* Step 0 — product showcase */
   if (step === 0) {
@@ -839,7 +844,7 @@ export default function OutcomePreview({
                 photo={photo}
                 index={i + 1}
                 active={safeIdx === i}
-                onClick={() => setSelectedIdx(i)}
+                onSelect={setSelectedIdx}
               />
             ))}
           </div>

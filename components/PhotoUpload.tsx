@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, type DragEvent, type ChangeEvent } from "react";
+import { useState, useRef, startTransition, type DragEvent, type ChangeEvent } from "react";
 import DesignControls, { defaultDesign, type Design, type FrameVariant } from "@/components/DesignControls";
 import PhotoEditor, { defaultCrop, type Crop } from "@/components/PhotoEditor";
 import { usePreview } from "@/components/PreviewContext";
@@ -148,8 +148,6 @@ export default function PhotoUpload({
   const [message, setMessage]       = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
   const [qualities, setQualities]   = useState<Record<string, PhotoQuality>>({});
-  const [creating, setCreating]     = useState(false);
-  const [pdfError, setPdfError]     = useState("");
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
   const preview = usePreview();
@@ -182,36 +180,55 @@ export default function PhotoUpload({
     const space = Math.max(max - photos.length, 0);
     const toAdd = fresh.slice(0, space);
 
-    const dims = await Promise.all(toAdd.map((f) => getNaturalDimensions(f)));
-
-    const added: Photo[] = toAdd.map((file, i) => ({
-      id: `${file.name}-${Date.now()}-${Math.random()}`,
-      file,
-      crop: defaultCrop,
-      design: defaultDesign,
-      naturalW: dims[i].w,
-      naturalH: dims[i].h,
-    }));
-
-    const next = [...photos, ...added];
-    const newActiveIdx = added.length > 0 ? next.length - 1 : activeIdx;
-    setPhotos(next);
-    syncPreview(next, newActiveIdx);
-
-    const newQualities: Record<string, PhotoQuality> = {};
-    await Promise.all(
-      added.map(async (p) => {
-        newQualities[p.id] = await computeQuality(p, p.crop);
-      })
-    );
-    setQualities((q) => ({ ...q, ...newQualities }));
-
     const msgs: string[] = [];
     if (dups.length > 0) msgs.push(`${dups.length} duplicate${dups.length > 1 ? "s" : ""} skipped.`);
     if (files.length > valid.length) msgs.push("Some files skipped — use JPG, PNG or WebP.");
     if (fresh.length > space && space < fresh.length)
       msgs.push(`Only ${space} more photo${space !== 1 ? "s" : ""} fit in this pack.`);
     setMessage(msgs.join(" "));
+
+    if (toAdd.length === 0) return;
+
+    // Process in batches of 5 so we never decode 30 large images simultaneously.
+    // Between batches we yield to the browser so the UI stays responsive.
+    const BATCH = 5;
+    // Snapshot photos at call time; accumulated as batches complete.
+    let accumulated: Photo[] = [...photos];
+
+    for (let i = 0; i < toAdd.length; i += BATCH) {
+      const batch = toAdd.slice(i, i + BATCH);
+
+      // Decode dimensions for this batch only
+      const dims = await Promise.all(batch.map((f) => getNaturalDimensions(f)));
+
+      const added: Photo[] = batch.map((file, j) => ({
+        id: `${file.name}-${Date.now()}-${i + j}`,
+        file,
+        crop: defaultCrop,
+        design: defaultDesign,
+        naturalW: dims[j].w,
+        naturalH: dims[j].h,
+      }));
+
+      accumulated = [...accumulated, ...added];
+
+      // Update UI progressively — user sees photos appearing in groups
+      setPhotos(accumulated);
+      startTransition(() => syncPreview(accumulated, accumulated.length - 1));
+
+      // Quality checks are cheap (pure maths); fire them off concurrently and let
+      // each one write its result independently so they never block each other.
+      for (const p of added) {
+        computeQuality(p, p.crop).then((q) =>
+          setQualities((prev) => ({ ...prev, [p.id]: q }))
+        );
+      }
+
+      // Yield ~1 frame between batches so the browser can paint and handle events
+      if (i + BATCH < toAdd.length) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 16));
+      }
+    }
   }
 
   function updateActive(changes: Partial<Pick<Photo, "crop" | "design">>) {
@@ -253,20 +270,6 @@ export default function PhotoUpload({
     e.preventDefault();
     setIsDragOver(false);
     processFiles(Array.from(e.dataTransfer.files));
-  }
-
-  async function downloadPdf() {
-    setCreating(true);
-    setPdfError("");
-    try {
-      const { exportRetroPdf } = await import("@/lib/printPdf");
-      await exportRetroPdf(photos, templateId, size);
-    } catch (err) {
-      console.error(err);
-      setPdfError("Could not create the PDF. Please try again.");
-    } finally {
-      setCreating(false);
-    }
   }
 
   const hasBlocking  = photos.some((p) => isBlocking(qualities[p.id]?.status ?? "excellent"));
@@ -409,34 +412,6 @@ export default function PhotoUpload({
         </div>
       )}
 
-      {/* Download */}
-      {photos.length > 0 && (
-        <div className="mt-6 rounded-2xl bg-stone-50 p-5">
-          <h3 className="font-serif text-base text-stone-800">Ready to print?</h3>
-          <p className="mt-1 text-xs text-stone-500">
-            {photos.length} photo{photos.length !== 1 ? "s" : ""} · {size.label} format
-            {hasBlocking ? " · ⛔ Resolve photo quality issues first" : " · 300 DPI print-ready"}
-          </p>
-
-          {hasBlocking && (
-            <p role="alert" className="mt-2 rounded-lg bg-rose-100 px-3 py-2 text-xs text-rose-700">
-              One or more photos are too low-resolution for this print size. Please replace them or adjust the zoom before downloading.
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={downloadPdf}
-            disabled={creating || photos.length > max || hasBlocking}
-            className="mt-3 w-full rounded-full bg-stone-800 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {creating ? "Creating PDF…" : "Download print-ready PDF"}
-          </button>
-          {pdfError && (
-            <p role="alert" className="mt-2 text-sm text-rose-600">{pdfError}</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }

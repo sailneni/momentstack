@@ -281,33 +281,50 @@ async function drawPrint(
   return canvas.toDataURL("image/jpeg", 0.98);
 }
 
+/** Render photos in batches of 5, calling onProgress after each batch. */
+async function renderBatched(
+  photos: PrintPhoto[],
+  templateId: string,
+  size: Size,
+  onProgress?: (done: number, total: number) => void
+): Promise<string[]> {
+  const BATCH = 5;
+  const results: string[] = [];
+  for (let i = 0; i < photos.length; i += BATCH) {
+    const batch = photos.slice(i, i + BATCH);
+    const data  = await Promise.all(batch.map((p) => drawPrint(p, templateId, size)));
+    results.push(...data);
+    onProgress?.(results.length, photos.length);
+  }
+  return results;
+}
+
 export async function exportRetroPdf(
   photos: PrintPhoto[],
   templateId: string,
   size: Size
 ) {
-  const page = [size.widthMm + BLEED * 2, size.heightMm + BLEED * 2];
-  const pdf  = new jsPDF({ unit: "mm", format: page, orientation: "portrait" });
-
-  for (const [index, photo] of photos.entries()) {
+  const page  = [size.widthMm + BLEED * 2, size.heightMm + BLEED * 2];
+  const pdf   = new jsPDF({ unit: "mm", format: page, orientation: "portrait" });
+  const pages = await renderBatched(photos, templateId, size);
+  for (const [index, data] of pages.entries()) {
     if (index > 0) pdf.addPage(page, "portrait");
-    const data = await drawPrint(photo, templateId, size);
     pdf.addImage(data, "JPEG", 0, 0, page[0], page[1]);
   }
-
   pdf.save(`polaroid-prints-${size.id}-${templateId}.pdf`);
 }
 
 export async function exportRetroPdfBlob(
   photos: PrintPhoto[],
   templateId: string,
-  size: Size
+  size: Size,
+  onProgress?: (done: number, total: number) => void
 ): Promise<Blob> {
-  const page = [size.widthMm + BLEED * 2, size.heightMm + BLEED * 2];
-  const pdf  = new jsPDF({ unit: "mm", format: page, orientation: "portrait" });
-  for (const [index, photo] of photos.entries()) {
+  const page  = [size.widthMm + BLEED * 2, size.heightMm + BLEED * 2];
+  const pdf   = new jsPDF({ unit: "mm", format: page, orientation: "portrait" });
+  const pages = await renderBatched(photos, templateId, size, onProgress);
+  for (const [index, data] of pages.entries()) {
     if (index > 0) pdf.addPage(page, "portrait");
-    const data = await drawPrint(photo, templateId, size);
     pdf.addImage(data, "JPEG", 0, 0, page[0], page[1]);
   }
   return pdf.output("blob");

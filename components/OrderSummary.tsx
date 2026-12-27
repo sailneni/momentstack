@@ -16,11 +16,11 @@ type Props = {
   templateId: string;
   quantity: number;
   photosReady: number;
-  onDownload: () => void;
-  downloading: boolean;
-  downloadError: string;
+  onDownload?: () => void;
+  downloading?: boolean;
+  downloadError?: string;
   /** If provided, called before addItem() to upload files and return R2 keys. */
-  onUpload?: () => Promise<string[]>;
+  onUpload?: (onProgress: (done: number, total: number) => void) => Promise<string[]>;
   // Calendar extras passed through for cart metadata
   calendarYear?: number;
   calendarStartMonth?: number;
@@ -47,9 +47,6 @@ export default function OrderSummary({
   templateId,
   quantity,
   photosReady,
-  onDownload,
-  downloading,
-  downloadError,
   onUpload,
   calendarYear,
   calendarStartMonth,
@@ -67,6 +64,7 @@ export default function OrderSummary({
   const [justAdded, setJustAdded] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
 
   if (!product || !format) return null;
 
@@ -105,14 +103,17 @@ export default function OrderSummary({
     let r2Keys: string[] | undefined;
     if (onUpload) {
       setUploading(true);
+      setUploadProgress(null);
       try {
-        r2Keys = await onUpload();
+        r2Keys = await onUpload((done, total) => setUploadProgress({ done, total }));
       } catch (err) {
         setUploadError(err instanceof Error ? err.message : "Upload failed. Please try again.");
         setUploading(false);
+        setUploadProgress(null);
         return;
       }
       setUploading(false);
+      setUploadProgress(null);
     }
     cart.addItem({
       productSlug,
@@ -233,28 +234,16 @@ export default function OrderSummary({
               disabled={!isReady || uploading}
               className="w-full rounded-full bg-stone-800 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
             >
-              {uploading ? "Preparing your files…" : justAdded ? "Added! ✓" : "Add to cart"}
+              {uploading
+                ? uploadProgress
+                  ? `Preparing ${uploadProgress.done} / ${uploadProgress.total}…`
+                  : "Preparing your files…"
+                : justAdded ? "Added! ✓" : "Add to cart"}
             </button>
             {uploadError && <p className="text-center text-xs text-rose-600">{uploadError}</p>}
           </>
         )}
 
-        {/* Secondary: Download PDF */}
-        <button
-          type="button"
-          onClick={onDownload}
-          disabled={downloading || !isReady}
-          className="w-full rounded-full border border-stone-200 bg-white py-2.5 text-sm font-medium text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-800 disabled:opacity-40"
-        >
-          {downloading ? "Creating PDF…" : "Download print-ready PDF"}
-        </button>
-
-        {downloadError && (
-          <p className="text-center text-xs text-rose-600">{downloadError}</p>
-        )}
-        <p className="text-center text-xs text-stone-400">
-          300 DPI · 3 mm bleed · PDF — also accepted by any professional print shop
-        </p>
       </div>
     </div>
   );

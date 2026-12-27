@@ -855,7 +855,7 @@ export default function SizeSelector({ slug }: { slug: string }) {
           }}
           downloading={pdfCreating}
           downloadError={pdfError}
-          onUpload={async () => {
+          onUpload={async (onProgress) => {
             const sessionId = crypto.randomUUID();
 
             // Two-step presigned upload: get a signed R2 URL from the server,
@@ -891,7 +891,7 @@ export default function SizeSelector({ slug }: { slug: string }) {
             if (isPolaroid) {
               if (!effectiveSize || !preview?.photos.length) return [];
               const { exportRetroPdfBlob } = await import("@/lib/printPdf");
-              const blob = await exportRetroPdfBlob(preview.photos, frameStyle, effectiveSize);
+              const blob = await exportRetroPdfBlob(preview.photos, frameStyle, effectiveSize, onProgress);
               const key = await uploadBlob(blob, `polaroid-${Date.now()}.pdf`);
               return [key];
             } else {
@@ -917,7 +917,7 @@ export default function SizeSelector({ slug }: { slug: string }) {
                 coverYear:     cal.startYear,
                 accentColor:   cal.accentColor,
                 photoBg:       cal.photoBg,
-              });
+              }, onProgress);
               const key = await uploadBlob(blob, `calendar-${Date.now()}.pdf`);
               return [key];
             }

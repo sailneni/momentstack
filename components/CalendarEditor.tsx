@@ -100,6 +100,8 @@ function MonthPhoto({ file, crop }: Pick<Photo, "file" | "crop">) {
         objectPosition: `${crop.x}% ${crop.y}%`,
         transformOrigin: `${crop.x}% ${crop.y}%`,
         transform: `scale(${crop.zoom})`,
+        willChange: "transform",
+        imageRendering: "auto",
       }}
     />
   );
@@ -135,8 +137,6 @@ export default function CalendarEditor({
     calendarTitle: "",
   });
   const [message, setMessage]       = useState("");
-  const [creating, setCreating]     = useState(false);
-  const [pdfError, setPdfError]     = useState("");
   const [accentColor, setAccentColor] = useState<string | undefined>(undefined);
   const [a4SdMonthSlot, setA4SdMonthSlot] = useState(0);
   const photoBg = undefined;
@@ -318,38 +318,6 @@ export default function CalendarEditor({
     });
   }
 
-  // ── PDF export ────────────────────────────────────────────────────────────
-
-  async function downloadPdf() {
-    if (count < 1 || hasBlocking) return;
-    setCreating(true);
-    setPdfError("");
-    try {
-      const { exportCalendarPdf } = await import("@/lib/calendarPdf");
-      const monthsMap = Array.from({ length: 12 }, (_, i) =>
-        slotToDate(i, startMonth, year),
-      );
-      await exportCalendarPdf({
-        photos:      photos.map((p) => p ? { file: p.file, crop: p.crop } : null),
-        coverPhoto:  coverPhoto ? { file: coverPhoto.file, crop: coverPhoto.crop } : undefined,
-        coverYear:   year,
-        templateId,
-        size,
-        monthsMap,
-        formatId,
-        specialDates,
-        weekStart,
-        calendarTitle,
-        accentColor,
-        photoBg,
-      });
-    } catch (err) {
-      console.error(err);
-      setPdfError("Could not create the PDF. Please try again.");
-    } finally {
-      setCreating(false);
-    }
-  }
 
   // ── Shared style ──────────────────────────────────────────────────────────
 
@@ -1051,35 +1019,8 @@ export default function CalendarEditor({
       {/* ── Blocking quality warning ── */}
       {hasBlocking && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          One or more photos have insufficient resolution for a quality print. Please
-          replace them before downloading.
+          One or more photos have insufficient resolution for a quality print. Please replace them before adding to cart.
         </p>
-      )}
-
-      {/* ── Download ── */}
-      <button
-        type="button"
-        onClick={downloadPdf}
-        disabled={creating || count < 1 || hasBlocking}
-        className="w-full rounded-full bg-stone-800 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-rose-500 disabled:opacity-50"
-      >
-        {creating
-          ? "Creating PDF…"
-          : isA4
-          ? count < 1
-            ? "Download PDF (add at least one photo)"
-            : "Download calendar PDF"
-          : count < 12
-          ? `Download PDF (${count}/12 months have photos)`
-          : "Download calendar PDF"}
-      </button>
-      {count < 1 && (
-        <p className="text-center text-xs text-stone-500">
-          Add at least one photo to download
-        </p>
-      )}
-      {pdfError && (
-        <p role="alert" className="text-sm text-rose-600">{pdfError}</p>
       )}
     </div>
   );
